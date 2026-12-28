@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mocker: a mock HTTP server with a web UI</title>
+<meta name="description" content="Mock HTTP server with a web UI, request log, OpenAPI import and MCP server. Written in Go, stores everything in one SQLite file. MIT licensed.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#161513">
+<meta property="og:title" content="Mocker">
+<meta property="og:description" content="A mock HTTP server with a web UI.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jootd.github.io/mocker-site/">
+<meta property="og:image" content="https://jootd.github.io/mocker-site/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://jootd.github.io/mocker-site/">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="preload" href="geist.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script src="page.js" defer></script>
+</head>
+<body>
+<nav aria-label="Main">
+  <a class="brand" href="#top"><img src="icon.svg" width="26" height="26" alt="">Mocker</a>
+  <a href="#agents">MCP</a>
+  <a href="https://github.com/jootd/mocker#documentation">Docs</a>
+  <a href="https://github.com/jootd/mocker">GitHub</a>
+</nav>
+
+<header id="top">
+  <h1>A mock HTTP server with a web UI</h1>
+  <p class="lead">Define endpoints and responses in the browser, point your app at them, and see every request it sends. Written in Go. One binary, one SQLite file.</p>
+  <div class="install">
+      <code id="command1" tabindex="0" aria-label="Install command">curl -fsSL https://raw.githubusercontent.com/<wbr>jootd/mocker/main/<wbr>install.sh | sh</code>
+      <button class="primary copy" type="button" data-copies="command1" hidden>Copy</button>
+    </div>
+    <p class="small">macOS and Linux. There’s also a <a href="https://github.com/jootd/mocker/releases/latest/download/mocker_windows_amd64.zip">Windows zip</a> and a <a href="https://github.com/jootd/mocker#install">Docker image</a>. MIT licensed.</p>
+</header>
+
+<main>
+<img class="app" src="app.webp" width="2360" height="1400" alt="Mocker with a project called shop open. Its endpoints are on the left, the three responses of POST /orders in the middle, and the Card declined response open for editing on the right.">
+
+<section class="split" aria-labelledby="use">
+  <div>
+    <h2 id="use">Point your app at it</h2>
+    <p>Each project is served under its own path. Use that as the base URL of your API.</p>
+  </div>
+  <pre class="diff"><del>- API_URL=https://api.example.com</del>
+<ins>+ API_URL=http://localhost:8080/shop</ins></pre>
+</section>
+
+<section id="agents" class="split" aria-labelledby="mcp">
+  <div>
+    <h2 id="mcp">MCP server</h2>
+    <p>Claude Code and other MCP clients can create and edit mocks, import a spec, and read the request log.</p>
+    <p>Choose <b>Connect an AI agent</b> in Mocker’s project menu. It creates a token and fills it into this command:</p>
+    <pre class="connect" tabindex="0" aria-label="Command for Claude Code">claude mcp add --transport http mocker http://localhost:8080/_mocker/mcp --header "Authorization: Bearer <i>your token</i>"</pre>
+  </div>
+  <figure class="agent">
+    <figcaption>Example</figcaption>
+    <p class="ask">GET /shop/coupons fails. Check the log and mock it.</p>
+    <ol>
+      <li><code>list_requests</code><span>GET /shop/coupons got a 404. No endpoint matches it.</span></li>
+      <li><code>put_endpoint</code><span>GET /coupons now answers 200 with 10 percent off.</span></li>
+      <li><code>list_requests</code><span>GET /shop/coupons got a 200.</span></li>
+    </ol>
+    <p>There was no endpoint for GET /coupons. I added one, and it returns 200 now.</p>
+  </figure>
+</section>
+
+<section class="split" aria-labelledby="edit">
+  <div>
+    <h2 id="edit">Response rules</h2>
+    <p>An endpoint can have several responses. They’re checked top to bottom, and the first match is sent. Rules match on query, header, path or body.</p>
+    <p>Each response has its own status, headers, delay and body. Bodies can use values from the request, such as <code>{{body.email}}</code>.</p>
+  </div>
+  <img src="editor.webp" width="1204" height="804" loading="lazy" alt="Editing a response in Mocker: when the body field card.number equals a certain number, answer 402 with JSON after 800 milliseconds.">
+</section>
+
+<section class="split" aria-labelledby="log">
+  <div>
+    <h2 id="log">Request log</h2>
+    <p>Keeps the last 300 requests until restart. For each one it shows which rules were checked and why they didn’t match. You can create a response from a failed request.</p>
+  </div>
+  <img src="log.webp" width="884" height="880" loading="lazy" alt="A failed call in Mocker’s log. The amount was “12 EUR” but digits were expected. A button offers to add a response for this request.">
+</section>
+
+<section class="more" aria-label="More features">
+  <div>
+    <h2>OpenAPI import</h2>
+    <p>Reads OpenAPI 3.x and Swagger 2.0, JSON or YAML. Bodies come from the spec’s examples, or are generated from its schemas.</p>
+  </div>
+  <div>
+    <h2>Export to JSON</h2>
+    <p>Exported files have no ids or timestamps, so they diff well in git.</p>
+  </div>
+  <div>
+    <h2>Running it on a server</h2>
+    <p>There’s a compose file with Caddy for HTTPS. Accounts are created with invite links. See the <a href="https://github.com/jootd/mocker/blob/main/docs/server.md">server docs</a>.</p>
+  </div>
+  <div>
+    <h2>Limitations</h2>
+    <p>Mocks answer without a login, so don’t put real secrets in them. There are no per-project permissions and no change history.</p>
+  </div>
+</section>
+
+<section class="end" aria-labelledby="start">
+  <div>
+    <h2 id="start">Install</h2>
+    <p>Then run <code>mocker</code> and open the link it prints.</p>
+  </div>
+  <div>
+    <div class="install">
+      <code id="command2" tabindex="0" aria-label="Install command">curl -fsSL https://raw.githubusercontent.com/<wbr>jootd/mocker/main/<wbr>install.sh | sh</code>
+      <button class="primary copy" type="button" data-copies="command2" hidden>Copy</button>
+    </div>
+    <p class="small">macOS and Linux. There’s also a <a href="https://github.com/jootd/mocker/releases/latest/download/mocker_windows_amd64.zip">Windows zip</a> and a <a href="https://github.com/jootd/mocker#install">Docker image</a>. MIT licensed.</p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <p><a href="https://github.com/jootd/mocker/blob/main/LICENSE">MIT license</a></p>
+  <p><a href="https://github.com/jootd/mocker/issues">Report a problem</a></p>
+  <p><a href="https://github.com/jootd/mocker">Source code</a></p>
+</footer>
+<div id="said" role="status" class="hidden"></div>
+</body>
+</html>
