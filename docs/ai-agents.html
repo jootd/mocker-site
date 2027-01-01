@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI agents · Mocker docs</title>
+<meta name="description" content="Let Claude Code and other MCP clients create mocks and read the log.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#161513">
+<meta property="og:title" content="AI agents · Mocker docs">
+<meta property="og:description" content="Let Claude Code and other MCP clients create mocks and read the log.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jootd.github.io/mocker-site/docs/ai-agents.html">
+<meta property="og:image" content="https://jootd.github.io/mocker-site/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://jootd.github.io/mocker-site/docs/ai-agents.html">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="stylesheet" href="docs.css?v=356411079">
+<script src="docs.js?v=3316728303" defer></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="top">
+  <a class="brand" href="./"><img src="../icon.svg" width="26" height="26" alt="">Mocker <span>docs</span></a>
+  <button class="find" type="button" hidden>Search <kbd></kbd></button>
+  <a href="../">Website</a>
+  <a href="https://github.com/jootd/mocker">GitHub</a>
+</header>
+
+<div class="layout">
+<details class="side" open>
+  <summary>Contents</summary>
+  <nav aria-label="Contents">
+    <p>Start</p>
+    <a href="./">What Mocker is</a>
+    <a href="use-cases.html">What to use it for</a>
+    <a href="install.html">Install</a>
+    <a href="first-mock.html">Your first mock</a>
+    <p>Learn by doing</p>
+    <a href="tutorial.html">Tutorial: a whole app</a>
+    <a href="examples.html">Ready-made examples</a>
+    <p>Build mocks</p>
+    <a href="projects.html">Projects and endpoints</a>
+    <a href="response-rules.html">Response rules</a>
+    <a href="status-delay-headers.html">Status, delay and headers</a>
+    <a href="placeholders.html">Placeholders</a>
+    <a href="cors.html">Browser apps and CORS</a>
+    <p>Live connections</p>
+    <a href="websockets.html">WebSockets</a>
+    <a href="import-websockets.html">Start from a real service</a>
+    <p>See what happens</p>
+    <a href="request-log.html">Request log</a>
+    <a href="troubleshooting.html">When a call fails</a>
+    <p>Work with files and tools</p>
+    <a href="openapi.html">OpenAPI import</a>
+    <a href="export.html">Export and git</a>
+    <a href="ci.html">Automated tests and CI</a>
+    <a href="ai-agents.html" aria-current="page">AI agents</a>
+    <p>Run it for a team</p>
+    <a href="server.html">On a server</a>
+    <a href="accounts.html">Accounts and tokens</a>
+    <a href="security.html">Security</a>
+    <p>Look things up</p>
+    <a href="settings.html">Settings</a>
+    <a href="limits.html">Limits</a>
+  </nav>
+</details>
+
+<main id="content" class="ai-agents">
+<h1>AI agents</h1>
+<p class="why"><b>Why it’s useful:</b> an agent that writes code against an API can also set up that API, run the code, and see what went wrong.</p>
+<p>Choose <b>Connect an AI agent</b> in the project menu. It creates a token and fills it into this command for Claude Code:</p>
+<pre>claude mcp add --transport http mocker http://localhost:8080/_mocker/mcp --header "Authorization: Bearer $TOKEN"</pre>
+<p>Other MCP clients can use the same address and header. Then ask in plain words:</p>
+<ul class="asks">
+<li>Import openapi.yaml into Mocker and point the app at it.</li>
+<li>Make POST /food/orders answer 402 when the card number ends in 0002.</li>
+<li>The checkout page fails. Look at the request log and tell me why.</li>
+</ul>
+<table>
+<thead><tr><th>Tool</th><th>What the agent can do</th></tr></thead>
+<tr><td><code>list_mocks</code>, <code>get_endpoint</code></td><td>look at projects, endpoints and responses</td></tr>
+<tr><td><code>put_endpoint</code>, <code>put_response</code></td><td>create or change them</td></tr>
+<tr><td><code>delete_endpoint</code>, <code>delete_response</code></td><td>delete them</td></tr>
+<tr><td><code>set_project</code></td><td>create a project or switch CORS</td></tr>
+<tr><td><code>import_mocks</code></td><td>import an OpenAPI or Mocker file</td></tr>
+<tr><td><code>list_requests</code>, <code>get_request</code></td><td>read the log and why a call failed</td></tr>
+<tr><td><code>clear_requests</code></td><td>empty a project’s log</td></tr>
+</table>
+<h2 id="websocket-tools">WebSocket tools</h2>
+<p>These are a second server with the same token:</p>
+<pre>claude mcp add --transport http mocker-websockets http://localhost:8080/_mocker/mcp/sockets --header "Authorization: Bearer $TOKEN"</pre>
+<table>
+<thead><tr><th>Tool</th><th>What the agent can do</th></tr></thead>
+<tr><td><code>list_websockets</code></td><td>look at endpoints and their rules</td></tr>
+<tr><td><code>put_websocket</code></td><td>create an endpoint, or replace all its rules</td></tr>
+<tr><td><code>delete_websocket</code></td><td>delete one</td></tr>
+<tr><td><code>import_websockets</code></td><td>import an AsyncAPI file, a recording or a Mocker file</td></tr>
+<tr><td><code>send_message</code></td><td>send something to connected apps</td></tr>
+<tr><td><code>list_connections</code>, <code>get_connection</code></td><td>read conversations and why a message got no answer</td></tr>
+</table>
+<p>An agent can change and delete every project, as you can, and there’s no undo. Export anything you want to keep. You can revoke its token under <b>Your account</b>.</p>
+<nav class="turn" aria-label="Next and previous page"><a rel="prev" href="ci.html"><span>Previous</span>Automated tests and CI</a><a rel="next" href="server.html"><span>Next</span>On a server</a></nav>
+<p class="report">Something missing or wrong here? <a href="https://github.com/jootd/mocker/issues">Report it on GitHub</a>.</p>
+</main>
+</div>
+
+<dialog class="search" aria-label="Search the docs">
+  <input type="text" enterkeyhint="search" placeholder="Search the docs" aria-label="Search the docs" autocomplete="off" spellcheck="false">
+  <ul></ul>
+  <p role="status"></p>
+</dialog>
+<div id="said" role="status" class="hidden"></div>
+</body>
+</html>

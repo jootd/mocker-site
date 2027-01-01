@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Automated tests and CI · Mocker docs</title>
+<meta name="description" content="Run tests against mocks, without the real service.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#161513">
+<meta property="og:title" content="Automated tests and CI · Mocker docs">
+<meta property="og:description" content="Run tests against mocks, without the real service.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jootd.github.io/mocker-site/docs/ci.html">
+<meta property="og:image" content="https://jootd.github.io/mocker-site/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://jootd.github.io/mocker-site/docs/ci.html">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="stylesheet" href="docs.css?v=356411079">
+<script src="docs.js?v=3316728303" defer></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="top">
+  <a class="brand" href="./"><img src="../icon.svg" width="26" height="26" alt="">Mocker <span>docs</span></a>
+  <button class="find" type="button" hidden>Search <kbd></kbd></button>
+  <a href="../">Website</a>
+  <a href="https://github.com/jootd/mocker">GitHub</a>
+</header>
+
+<div class="layout">
+<details class="side" open>
+  <summary>Contents</summary>
+  <nav aria-label="Contents">
+    <p>Start</p>
+    <a href="./">What Mocker is</a>
+    <a href="use-cases.html">What to use it for</a>
+    <a href="install.html">Install</a>
+    <a href="first-mock.html">Your first mock</a>
+    <p>Learn by doing</p>
+    <a href="tutorial.html">Tutorial: a whole app</a>
+    <a href="examples.html">Ready-made examples</a>
+    <p>Build mocks</p>
+    <a href="projects.html">Projects and endpoints</a>
+    <a href="response-rules.html">Response rules</a>
+    <a href="status-delay-headers.html">Status, delay and headers</a>
+    <a href="placeholders.html">Placeholders</a>
+    <a href="cors.html">Browser apps and CORS</a>
+    <p>Live connections</p>
+    <a href="websockets.html">WebSockets</a>
+    <a href="import-websockets.html">Start from a real service</a>
+    <p>See what happens</p>
+    <a href="request-log.html">Request log</a>
+    <a href="troubleshooting.html">When a call fails</a>
+    <p>Work with files and tools</p>
+    <a href="openapi.html">OpenAPI import</a>
+    <a href="export.html">Export and git</a>
+    <a href="ci.html" aria-current="page">Automated tests and CI</a>
+    <a href="ai-agents.html">AI agents</a>
+    <p>Run it for a team</p>
+    <a href="server.html">On a server</a>
+    <a href="accounts.html">Accounts and tokens</a>
+    <a href="security.html">Security</a>
+    <p>Look things up</p>
+    <a href="settings.html">Settings</a>
+    <a href="limits.html">Limits</a>
+  </nav>
+</details>
+
+<main id="content" class="ci">
+<h1>Automated tests and CI</h1>
+<p class="why"><b>Why it’s useful:</b> tests run fast, offline and with the same answers every time, including the failures.</p>
+<p>Keep the mocks in your repository and start a fresh Mocker for each run. <code>--no-login</code> means no account or token is needed:</p>
+<pre id="ci-script">mocker --no-login --addr 127.0.0.1:8080 --data "$(mktemp -d)" &amp;
+curl -fsS --retry 20 --retry-connrefused --retry-delay 1 -o /dev/null \
+  -H 'Content-Type: application/json' --data-binary @food.mocker.json \
+  http://localhost:8080/_mocker/api/import
+
+API_URL=http://localhost:8080/food npm test</pre>
+<p>Replace the last line with your own test command. If you have WebSocket mocks, load them before it. In a fresh Mocker, the first project is number 1:</p>
+<pre id="ci-sockets">curl -fsS -o /dev/null -H 'Content-Type: application/json' --data-binary @food.websockets.json \
+  http://localhost:8080/_mocker/api/sockets/projects/1/import</pre>
+<ul>
+<li><b>Trigger a case with data, not edits.</b> Send the declined card number to get a 402. Tests can then run at the same time without disturbing each other.</li>
+<li><b>Catch missing mocks.</b> Make your tests fail on any answer with an <code>X-Mocker-Error</code> header.</li>
+</ul>
+<nav class="turn" aria-label="Next and previous page"><a rel="prev" href="export.html"><span>Previous</span>Export and git</a><a rel="next" href="ai-agents.html"><span>Next</span>AI agents</a></nav>
+<p class="report">Something missing or wrong here? <a href="https://github.com/jootd/mocker/issues">Report it on GitHub</a>.</p>
+</main>
+</div>
+
+<dialog class="search" aria-label="Search the docs">
+  <input type="text" enterkeyhint="search" placeholder="Search the docs" aria-label="Search the docs" autocomplete="off" spellcheck="false">
+  <ul></ul>
+  <p role="status"></p>
+</dialog>
+<div id="said" role="status" class="hidden"></div>
+</body>
+</html>

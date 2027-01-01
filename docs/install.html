@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Install · Mocker docs</title>
+<meta name="description" content="Install Mocker on macOS, Linux, Windows or with Docker.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#161513">
+<meta property="og:title" content="Install · Mocker docs">
+<meta property="og:description" content="Install Mocker on macOS, Linux, Windows or with Docker.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jootd.github.io/mocker-site/docs/install.html">
+<meta property="og:image" content="https://jootd.github.io/mocker-site/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://jootd.github.io/mocker-site/docs/install.html">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="stylesheet" href="docs.css?v=356411079">
+<script src="docs.js?v=3316728303" defer></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="top">
+  <a class="brand" href="./"><img src="../icon.svg" width="26" height="26" alt="">Mocker <span>docs</span></a>
+  <button class="find" type="button" hidden>Search <kbd></kbd></button>
+  <a href="../">Website</a>
+  <a href="https://github.com/jootd/mocker">GitHub</a>
+</header>
+
+<div class="layout">
+<details class="side" open>
+  <summary>Contents</summary>
+  <nav aria-label="Contents">
+    <p>Start</p>
+    <a href="./">What Mocker is</a>
+    <a href="use-cases.html">What to use it for</a>
+    <a href="install.html" aria-current="page">Install</a>
+    <a href="first-mock.html">Your first mock</a>
+    <p>Learn by doing</p>
+    <a href="tutorial.html">Tutorial: a whole app</a>
+    <a href="examples.html">Ready-made examples</a>
+    <p>Build mocks</p>
+    <a href="projects.html">Projects and endpoints</a>
+    <a href="response-rules.html">Response rules</a>
+    <a href="status-delay-headers.html">Status, delay and headers</a>
+    <a href="placeholders.html">Placeholders</a>
+    <a href="cors.html">Browser apps and CORS</a>
+    <p>Live connections</p>
+    <a href="websockets.html">WebSockets</a>
+    <a href="import-websockets.html">Start from a real service</a>
+    <p>See what happens</p>
+    <a href="request-log.html">Request log</a>
+    <a href="troubleshooting.html">When a call fails</a>
+    <p>Work with files and tools</p>
+    <a href="openapi.html">OpenAPI import</a>
+    <a href="export.html">Export and git</a>
+    <a href="ci.html">Automated tests and CI</a>
+    <a href="ai-agents.html">AI agents</a>
+    <p>Run it for a team</p>
+    <a href="server.html">On a server</a>
+    <a href="accounts.html">Accounts and tokens</a>
+    <a href="security.html">Security</a>
+    <p>Look things up</p>
+    <a href="settings.html">Settings</a>
+    <a href="limits.html">Limits</a>
+  </nav>
+</details>
+
+<main id="content" class="install">
+<h1>Install</h1>
+<h2 id="macos-and-linux">macOS and Linux</h2>
+<pre>curl -fsSL https://raw.githubusercontent.com/jootd/mocker/main/install.sh | sh
+mocker</pre>
+<p>If your shell can’t find <code>mocker</code>, use the full path the installer prints, normally <code>~/.local/bin/mocker</code>.</p>
+<h2 id="windows">Windows</h2>
+<p>Download the <a href="https://github.com/jootd/mocker/releases/latest/download/mocker_windows_amd64.zip">zip</a>, unpack it and run <code>mocker.exe</code>. The program isn’t signed, so Windows may ask before running it.</p>
+<h2 id="docker">Docker</h2>
+<pre>docker run -d --name mocker -p 127.0.0.1:8080:8080 -v mocker:/app/data ghcr.io/jootd/mocker
+docker logs mocker</pre>
+<h2 id="first-start">First start</h2>
+<p>Mocker prints a link. Open it to create your account. From then on, open <code>http://localhost:8080</code>.</p>
+<p>It runs until you press Ctrl+C, and your mocks are still there next time. If port 8080 is taken, run <code>mocker --addr 127.0.0.1:9000</code>. To update, run the install command again and restart.</p>
+<nav class="turn" aria-label="Next and previous page"><a rel="prev" href="use-cases.html"><span>Previous</span>What to use it for</a><a rel="next" href="first-mock.html"><span>Next</span>Your first mock</a></nav>
+<p class="report">Something missing or wrong here? <a href="https://github.com/jootd/mocker/issues">Report it on GitHub</a>.</p>
+</main>
+</div>
+
+<dialog class="search" aria-label="Search the docs">
+  <input type="text" enterkeyhint="search" placeholder="Search the docs" aria-label="Search the docs" autocomplete="off" spellcheck="false">
+  <ul></ul>
+  <p role="status"></p>
+</dialog>
+<div id="said" role="status" class="hidden"></div>
+</body>
+</html>

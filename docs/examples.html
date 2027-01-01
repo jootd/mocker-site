@@ -1,0 +1,573 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ready-made examples · Mocker docs</title>
+<meta name="description" content="Mocks to copy: login, declined card, validation errors, pages, rate limits, live prices, chat and a lost connection.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#161513">
+<meta property="og:title" content="Ready-made examples · Mocker docs">
+<meta property="og:description" content="Mocks to copy: login, declined card, validation errors, pages, rate limits, live prices, chat and a lost connection.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jootd.github.io/mocker-site/docs/examples.html">
+<meta property="og:image" content="https://jootd.github.io/mocker-site/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://jootd.github.io/mocker-site/docs/examples.html">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="stylesheet" href="docs.css?v=356411079">
+<script src="docs.js?v=3316728303" defer></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="top">
+  <a class="brand" href="./"><img src="../icon.svg" width="26" height="26" alt="">Mocker <span>docs</span></a>
+  <button class="find" type="button" hidden>Search <kbd></kbd></button>
+  <a href="../">Website</a>
+  <a href="https://github.com/jootd/mocker">GitHub</a>
+</header>
+
+<div class="layout">
+<details class="side" open>
+  <summary>Contents</summary>
+  <nav aria-label="Contents">
+    <p>Start</p>
+    <a href="./">What Mocker is</a>
+    <a href="use-cases.html">What to use it for</a>
+    <a href="install.html">Install</a>
+    <a href="first-mock.html">Your first mock</a>
+    <p>Learn by doing</p>
+    <a href="tutorial.html">Tutorial: a whole app</a>
+    <a href="examples.html" aria-current="page">Ready-made examples</a>
+    <p>Build mocks</p>
+    <a href="projects.html">Projects and endpoints</a>
+    <a href="response-rules.html">Response rules</a>
+    <a href="status-delay-headers.html">Status, delay and headers</a>
+    <a href="placeholders.html">Placeholders</a>
+    <a href="cors.html">Browser apps and CORS</a>
+    <p>Live connections</p>
+    <a href="websockets.html">WebSockets</a>
+    <a href="import-websockets.html">Start from a real service</a>
+    <p>See what happens</p>
+    <a href="request-log.html">Request log</a>
+    <a href="troubleshooting.html">When a call fails</a>
+    <p>Work with files and tools</p>
+    <a href="openapi.html">OpenAPI import</a>
+    <a href="export.html">Export and git</a>
+    <a href="ci.html">Automated tests and CI</a>
+    <a href="ai-agents.html">AI agents</a>
+    <p>Run it for a team</p>
+    <a href="server.html">On a server</a>
+    <a href="accounts.html">Accounts and tokens</a>
+    <a href="security.html">Security</a>
+    <p>Look things up</p>
+    <a href="settings.html">Settings</a>
+    <a href="limits.html">Limits</a>
+  </nav>
+</details>
+
+<main id="content" class="examples">
+<h1>Ready-made examples</h1>
+<p class="lead">Mocks for the cases most apps have to handle. Import one, point your app at it, and change it to fit.</p>
+<h2 id="how-to-use-them">How to use them</h2>
+<ul>
+<li><b>HTTP examples:</b> choose <b>Import…</b> in the project menu. Each becomes a project of its own, with <a href="cors.html">CORS</a> turned on.</li>
+<li><b>WebSocket examples:</b> open any project and choose <b>Import WebSockets…</b> in the <b>…</b> menu next to WebSockets. Below, the project is called <code>food</code>.</li>
+</ul>
+<p>To try a WebSocket, paste its code into the browser’s console on the Mocker page.</p>
+
+<h2 id="login">Login</h2>
+<p>The password <code>secret</code> gets a token, and any other a 401. <code>/me</code> only answers with that token, so you can also test a login that ran out.</p>
+<p><a href="examples/login.json" download>Download login.json</a></p>
+<details class="file"><summary>Show the file</summary>
+<pre>{
+  "mocker": 1,
+  "projects": [
+    {
+      "name": "login",
+      "cors": true,
+      "endpoints": [
+        {
+          "method": "POST",
+          "path": "/login",
+          "responses": [
+            {
+              "name": "Logged in",
+              "matchMode": "contains",
+              "matchBody": "{\"password\": \"secret\"}",
+              "body": "{\"token\": \"demo-token\", \"name\": \"Ana\"}"
+            },
+            {
+              "name": "Wrong password",
+              "status": 401,
+              "body": "{\"message\": \"That email and password don't match.\"}"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/me",
+          "responses": [
+            {
+              "name": "Profile",
+              "conditions": [
+                {
+                  "source": "header",
+                  "name": "Authorization",
+                  "op": "equals",
+                  "value": "Bearer demo-token"
+                }
+              ],
+              "body": "{\"name\": \"Ana\", \"email\": \"ana@example.com\"}"
+            },
+            {
+              "name": "Not logged in",
+              "status": 401,
+              "body": "{\"message\": \"Please log in.\"}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}</pre>
+</details>
+<pre>curl http://localhost:8080/login/login -d '{"email": "ana@example.com", "password": "secret"}' -H 'Content-Type: application/json'
+curl http://localhost:8080/login/me -H 'Authorization: Bearer demo-token'
+curl http://localhost:8080/login/me</pre>
+
+<h2 id="a-payment-that-can-fail">A payment that can fail</h2>
+<p>The end of the card number decides: <code>0002</code> is declined, <code>0069</code> has expired, and with <code>0119</code> the provider is down. Everything else is paid, after a realistic pause.</p>
+<p><a href="examples/payment.json" download>Download payment.json</a></p>
+<details class="file"><summary>Show the file</summary>
+<pre>{
+  "mocker": 1,
+  "projects": [
+    {
+      "name": "payment",
+      "cors": true,
+      "endpoints": [
+        {
+          "method": "POST",
+          "path": "/payments",
+          "responses": [
+            {
+              "name": "Card declined",
+              "status": 402,
+              "delayMs": 800,
+              "conditions": [
+                {
+                  "source": "body",
+                  "name": "cardNumber",
+                  "op": "regex",
+                  "value": "0002$"
+                }
+              ],
+              "body": "{\"error\": \"card_declined\"}"
+            },
+            {
+              "name": "Card expired",
+              "status": 402,
+              "delayMs": 800,
+              "conditions": [
+                {
+                  "source": "body",
+                  "name": "cardNumber",
+                  "op": "regex",
+                  "value": "0069$"
+                }
+              ],
+              "body": "{\"error\": \"expired_card\"}"
+            },
+            {
+              "name": "Provider is down",
+              "status": 503,
+              "conditions": [
+                {
+                  "source": "body",
+                  "name": "cardNumber",
+                  "op": "regex",
+                  "value": "0119$"
+                }
+              ],
+              "body": "{\"error\": \"processing_error\"}"
+            },
+            {
+              "name": "Paid",
+              "status": 201,
+              "delayMs": 800,
+              "body": "{\"id\": \"{{uuid}}\", \"amount\": {{body.amount}}, \"status\": \"paid\"}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}</pre>
+</details>
+<pre>curl http://localhost:8080/payment/payments -d '{"cardNumber": "4000000000000002", "amount": 1149}' -H 'Content-Type: application/json'
+curl http://localhost:8080/payment/payments -d '{"cardNumber": "4242424242424242", "amount": 1149}' -H 'Content-Type: application/json'</pre>
+
+<h2 id="a-form-with-validation-errors">A form with validation errors</h2>
+<p>A JSON Schema accepts people with an email address who are 18 or older. Everyone else gets a 422 with a message for each field. It always names both fields, because a mock can’t tell which one was wrong.</p>
+<p><a href="examples/validation.json" download>Download validation.json</a></p>
+<details class="file"><summary>Show the file</summary>
+<pre>{
+  "mocker": 1,
+  "projects": [
+    {
+      "name": "validation",
+      "cors": true,
+      "endpoints": [
+        {
+          "method": "POST",
+          "path": "/users",
+          "responses": [
+            {
+              "name": "Created",
+              "status": 201,
+              "matchMode": "schema",
+              "matchBody": "{\"type\": \"object\", \"required\": [\"email\", \"age\"], \"properties\": {\"email\": {\"type\": \"string\", \"pattern\": \"^[^@]+@[^@]+$\"}, \"age\": {\"type\": \"integer\", \"minimum\": 18}}}",
+              "body": "{\"id\": \"{{uuid}}\", \"email\": {{body.email}}, \"createdAt\": \"{{now}}\"}"
+            },
+            {
+              "name": "Not valid",
+              "status": 422,
+              "body": "{\"message\": \"Check your details.\", \"fields\": {\"email\": \"Enter an email address.\", \"age\": \"You must be 18 or older.\"}}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}</pre>
+</details>
+<pre>curl http://localhost:8080/validation/users -d '{"email": "ana@example.com", "age": 30}' -H 'Content-Type: application/json'
+curl http://localhost:8080/validation/users -d '{"email": "ana", "age": 30}' -H 'Content-Type: application/json'</pre>
+
+<h2 id="a-list-with-pages">A list with pages</h2>
+<p>Two pages, and an empty result for any search. Good for “load more” buttons and the “nothing found” screen.</p>
+<p><a href="examples/pages.json" download>Download pages.json</a></p>
+<details class="file"><summary>Show the file</summary>
+<pre>{
+  "mocker": 1,
+  "projects": [
+    {
+      "name": "pages",
+      "cors": true,
+      "endpoints": [
+        {
+          "method": "GET",
+          "path": "/products",
+          "responses": [
+            {
+              "name": "Nothing found",
+              "conditions": [
+                {
+                  "source": "query",
+                  "name": "q",
+                  "op": "present"
+                }
+              ],
+              "body": "{\"items\": [], \"page\": 1, \"pages\": 0}"
+            },
+            {
+              "name": "Page 2, the last",
+              "conditions": [
+                {
+                  "source": "query",
+                  "name": "page",
+                  "op": "equals",
+                  "value": "2"
+                }
+              ],
+              "body": "{\"items\": [{\"id\": 4, \"name\": \"Product 4\"}, {\"id\": 5, \"name\": \"Product 5\"}], \"page\": 2, \"pages\": 2}"
+            },
+            {
+              "name": "Page 1",
+              "body": "{\"items\": [{\"id\": 1, \"name\": \"Product 1\"}, {\"id\": 2, \"name\": \"Product 2\"}, {\"id\": 3, \"name\": \"Product 3\"}], \"page\": 1, \"pages\": 2}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}</pre>
+</details>
+<pre>curl http://localhost:8080/pages/products
+curl 'http://localhost:8080/pages/products?page=2'
+curl 'http://localhost:8080/pages/products?q=tent'</pre>
+
+<h2 id="a-bad-day">A bad day</h2>
+<p>A reply that takes 10 seconds, a rate limit, a server error that isn’t JSON, and JSON that breaks off in the middle. Call each one from your app and see what the user gets.</p>
+<p><a href="examples/bad-day.json" download>Download bad-day.json</a></p>
+<details class="file"><summary>Show the file</summary>
+<pre>{
+  "mocker": 1,
+  "projects": [
+    {
+      "name": "bad-day",
+      "cors": true,
+      "endpoints": [
+        {
+          "method": "GET",
+          "path": "/slow",
+          "responses": [
+            {
+              "name": "After 10 seconds",
+              "delayMs": 10000,
+              "body": "{\"ok\": true}"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/busy",
+          "responses": [
+            {
+              "name": "Too many requests",
+              "status": 429,
+              "headers": [
+                {
+                  "name": "Retry-After",
+                  "value": "5"
+                },
+                {
+                  "name": "Access-Control-Expose-Headers",
+                  "value": "Retry-After"
+                }
+              ],
+              "body": "{\"message\": \"Slow down.\"}"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/broken",
+          "responses": [
+            {
+              "name": "Server error",
+              "status": 500,
+              "contentType": "text/html",
+              "body": "&lt;h1&gt;Internal Server Error&lt;/h1&gt;"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/garbled",
+          "responses": [
+            {
+              "name": "JSON that breaks off",
+              "contentType": "text/plain",
+              "body": "{\"items\": [1, 2,"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}</pre>
+</details>
+<pre>curl -i http://localhost:8080/bad-day/busy
+curl -i http://localhost:8080/bad-day/broken
+curl -i http://localhost:8080/bad-day/garbled
+curl -i http://localhost:8080/bad-day/slow</pre>
+
+<h2 id="live-prices">Live prices</h2>
+<p>A WebSocket that sends a new price every second after <code>subscribe</code>, until the app says <code>unsubscribe</code>.</p>
+<p><a href="examples/live-prices.json" download>Download live-prices.json</a></p>
+<details class="file"><summary>Show the file</summary>
+<pre>{
+  "mockerSockets": 1,
+  "endpoints": [
+    {
+      "path": "/prices",
+      "rules": [
+        {
+          "name": "Stop",
+          "conditions": [
+            {
+              "source": "body",
+              "name": "type",
+              "op": "equals",
+              "value": "unsubscribe"
+            }
+          ],
+          "messages": [
+            {
+              "body": "{\"type\": \"unsubscribed\"}"
+            }
+          ],
+          "closeCode": 1000,
+          "closeReason": "bye"
+        },
+        {
+          "name": "Prices, every second",
+          "conditions": [
+            {
+              "source": "body",
+              "name": "type",
+              "op": "equals",
+              "value": "subscribe"
+            }
+          ],
+          "messages": [
+            {
+              "body": "{\"type\": \"price\", \"symbol\": {{body.symbol}}, \"price\": {{randomInt 90 110}}, \"time\": \"{{now}}\"}"
+            }
+          ],
+          "repeatMs": 1000
+        }
+      ]
+    }
+  ]
+}</pre>
+</details>
+<pre>const ws = new WebSocket("ws://localhost:8080/food/prices")
+ws.onmessage = (e) =&gt; console.log(e.data)
+ws.onopen = () =&gt; ws.send('{"type": "subscribe", "symbol": "ACME"}')</pre>
+
+<h2 id="a-support-chat">A support chat</h2>
+<p>Greets, shows that someone is typing, then answers. Delete the last rule and answer yourself with <b>Send now</b>.</p>
+<p><a href="examples/chat.json" download>Download chat.json</a></p>
+<details class="file"><summary>Show the file</summary>
+<pre>{
+  "mockerSockets": 1,
+  "endpoints": [
+    {
+      "path": "/chat",
+      "rules": [
+        {
+          "name": "Greeting",
+          "on": "connect",
+          "messages": [
+            {
+              "body": "{\"type\": \"message\", \"from\": \"Mia\", \"text\": \"Hi! How can I help?\"}",
+              "delayMs": 500
+            }
+          ]
+        },
+        {
+          "name": "Refund",
+          "conditions": [
+            {
+              "source": "body",
+              "name": "text",
+              "op": "regex",
+              "value": "(?i)refund"
+            }
+          ],
+          "messages": [
+            {
+              "body": "{\"type\": \"typing\"}"
+            },
+            {
+              "body": "{\"type\": \"message\", \"from\": \"Mia\", \"text\": \"Done. The money is on its way.\"}",
+              "delayMs": 1500
+            }
+          ]
+        },
+        {
+          "name": "Anything else",
+          "messages": [
+            {
+              "body": "{\"type\": \"typing\"}"
+            },
+            {
+              "body": "{\"type\": \"message\", \"from\": \"Mia\", \"text\": \"Let me check that: {{body.text}}\"}",
+              "delayMs": 1500
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}</pre>
+</details>
+<pre>const ws = new WebSocket("ws://localhost:8080/food/chat")
+ws.onmessage = (e) =&gt; console.log(e.data)
+ws.onopen = () =&gt; ws.send('{"type": "message", "text": "I want a refund"}')</pre>
+
+<h2 id="a-lost-connection">A lost connection</h2>
+<p>Sends two updates and breaks off with code 1011. If the app comes back with <code>?resume=1</code>, it gets the two it missed. With <code>?token=expired</code> it isn’t let in.</p>
+<p><a href="examples/lost-connection.json" download>Download lost-connection.json</a></p>
+<details class="file"><summary>Show the file</summary>
+<pre>{
+  "mockerSockets": 1,
+  "endpoints": [
+    {
+      "path": "/updates",
+      "rules": [
+        {
+          "name": "Login expired",
+          "on": "refuse",
+          "status": 401,
+          "conditions": [
+            {
+              "source": "query",
+              "name": "token",
+              "op": "equals",
+              "value": "expired"
+            }
+          ]
+        },
+        {
+          "name": "After a reconnect",
+          "on": "connect",
+          "conditions": [
+            {
+              "source": "query",
+              "name": "resume",
+              "op": "present"
+            }
+          ],
+          "messages": [
+            {
+              "body": "{\"type\": \"update\", \"n\": 3}",
+              "delayMs": 500
+            },
+            {
+              "body": "{\"type\": \"update\", \"n\": 4}",
+              "delayMs": 1000
+            }
+          ]
+        },
+        {
+          "name": "Breaks off",
+          "on": "connect",
+          "messages": [
+            {
+              "body": "{\"type\": \"update\", \"n\": 1}",
+              "delayMs": 500
+            },
+            {
+              "body": "{\"type\": \"update\", \"n\": 2}",
+              "delayMs": 1000
+            }
+          ],
+          "closeCode": 1011,
+          "closeReason": "server restarts"
+        }
+      ]
+    }
+  ]
+}</pre>
+</details>
+<pre>const ws = new WebSocket("ws://localhost:8080/food/updates")
+ws.onmessage = (e) =&gt; console.log(e.data)
+ws.onclose = (e) =&gt; console.log("closed", e.code, e.reason)</pre>
+<p>Want to see them work together? The <a href="tutorial.html">tutorial</a> builds the backend of a whole app.</p>
+<nav class="turn" aria-label="Next and previous page"><a rel="prev" href="tutorial.html"><span>Previous</span>Tutorial: a whole app</a><a rel="next" href="projects.html"><span>Next</span>Projects and endpoints</a></nav>
+<p class="report">Something missing or wrong here? <a href="https://github.com/jootd/mocker/issues">Report it on GitHub</a>.</p>
+</main>
+</div>
+
+<dialog class="search" aria-label="Search the docs">
+  <input type="text" enterkeyhint="search" placeholder="Search the docs" aria-label="Search the docs" autocomplete="off" spellcheck="false">
+  <ul></ul>
+  <p role="status"></p>
+</dialog>
+<div id="said" role="status" class="hidden"></div>
+</body>
+</html>

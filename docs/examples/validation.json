@@ -1,0 +1,29 @@
+{
+  "mocker": 1,
+  "projects": [
+    {
+      "name": "validation",
+      "cors": true,
+      "endpoints": [
+        {
+          "method": "POST",
+          "path": "/users",
+          "responses": [
+            {
+              "name": "Created",
+              "status": 201,
+              "matchMode": "schema",
+              "matchBody": "{\"type\": \"object\", \"required\": [\"email\", \"age\"], \"properties\": {\"email\": {\"type\": \"string\", \"pattern\": \"^[^@]+@[^@]+$\"}, \"age\": {\"type\": \"integer\", \"minimum\": 18}}}",
+              "body": "{\"id\": \"{{uuid}}\", \"email\": {{body.email}}, \"createdAt\": \"{{now}}\"}"
+            },
+            {
+              "name": "Not valid",
+              "status": 422,
+              "body": "{\"message\": \"Check your details.\", \"fields\": {\"email\": \"Enter an email address.\", \"age\": \"You must be 18 or older.\"}}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WebSockets · Mocker docs</title>
+<meta name="description" content="Mock a WebSocket server: rules, delays, sending by hand and a log of both sides.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#161513">
+<meta property="og:title" content="WebSockets · Mocker docs">
+<meta property="og:description" content="Mock a WebSocket server: rules, delays, sending by hand and a log of both sides.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jootd.github.io/mocker-site/docs/websockets.html">
+<meta property="og:image" content="https://jootd.github.io/mocker-site/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://jootd.github.io/mocker-site/docs/websockets.html">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="stylesheet" href="docs.css?v=356411079">
+<script src="docs.js?v=3316728303" defer></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="top">
+  <a class="brand" href="./"><img src="../icon.svg" width="26" height="26" alt="">Mocker <span>docs</span></a>
+  <button class="find" type="button" hidden>Search <kbd></kbd></button>
+  <a href="../">Website</a>
+  <a href="https://github.com/jootd/mocker">GitHub</a>
+</header>
+
+<div class="layout">
+<details class="side" open>
+  <summary>Contents</summary>
+  <nav aria-label="Contents">
+    <p>Start</p>
+    <a href="./">What Mocker is</a>
+    <a href="use-cases.html">What to use it for</a>
+    <a href="install.html">Install</a>
+    <a href="first-mock.html">Your first mock</a>
+    <p>Learn by doing</p>
+    <a href="tutorial.html">Tutorial: a whole app</a>
+    <a href="examples.html">Ready-made examples</a>
+    <p>Build mocks</p>
+    <a href="projects.html">Projects and endpoints</a>
+    <a href="response-rules.html">Response rules</a>
+    <a href="status-delay-headers.html">Status, delay and headers</a>
+    <a href="placeholders.html">Placeholders</a>
+    <a href="cors.html">Browser apps and CORS</a>
+    <p>Live connections</p>
+    <a href="websockets.html" aria-current="page">WebSockets</a>
+    <a href="import-websockets.html">Start from a real service</a>
+    <p>See what happens</p>
+    <a href="request-log.html">Request log</a>
+    <a href="troubleshooting.html">When a call fails</a>
+    <p>Work with files and tools</p>
+    <a href="openapi.html">OpenAPI import</a>
+    <a href="export.html">Export and git</a>
+    <a href="ci.html">Automated tests and CI</a>
+    <a href="ai-agents.html">AI agents</a>
+    <p>Run it for a team</p>
+    <a href="server.html">On a server</a>
+    <a href="accounts.html">Accounts and tokens</a>
+    <a href="security.html">Security</a>
+    <p>Look things up</p>
+    <a href="settings.html">Settings</a>
+    <a href="limits.html">Limits</a>
+  </nav>
+</details>
+
+<main id="content" class="websockets">
+<h1>WebSockets</h1>
+<p class="why"><b>Why it’s useful:</b> live features are hard to test, because you can’t make a real server send the right message at the right moment. Here you can.</p>
+<p>With HTTP, your app asks and gets one answer. A WebSocket stays open, and both sides can send at any time. Mocker plays the server.</p>
+<h2 id="your-first-one">Your first one</h2>
+<ol>
+<li>Click <b>+</b> next to <b>WebSockets</b> in the sidebar and enter <code>/orders/{id}</code>.</li>
+<li>Open the browser’s console on the Mocker page and connect:
+<pre>const ws = new WebSocket("ws://localhost:8080/food/orders/42")
+ws.onmessage = (e) =&gt; console.log(e.data)</pre></li>
+<li>Send something. A new endpoint sends every message back:
+<pre>ws.send("hello")</pre></li>
+<li>Open the <b>Connections</b> tab to see both messages.</li>
+</ol>
+<p>On a server with HTTPS, the address starts with <code>wss://</code>.</p>
+<h2 id="rules">Rules</h2>
+<p>They’re checked from top to bottom, and the first match is used, as for <a href="response-rules.html">responses</a>.</p>
+<table>
+<thead><tr><th>When</th><th>What happens</th><th>Good for</th></tr></thead>
+<tr><td>A message arrives</td><td>sends one or more messages. Without a match, nothing is sent</td><td>“track” gets the order’s status</td></tr>
+<tr><td>An app connects</td><td>sends messages right away</td><td>a greeting, or the current prices</td></tr>
+<tr><td>Refuse to connect</td><td>answers with an HTTP error, such as 401</td><td>an expired login</td></tr>
+</table>
+<p>Conditions on the query, headers and path look at how the app connected. Body fields look at the message it sent.</p>
+<img class="narrow" src="../socket.webp" width="1192" height="950" loading="lazy" alt="The messages of one rule: an order is prepared, picked up, comes closer and is delivered, each after a delay. One is open for editing below the list.">
+<p>Each message can wait before it’s sent, and can use <a href="placeholders.html">placeholders</a>: <code>{{body.type}}</code> is a field of the app’s message. Afterwards, the connection stays open, the messages repeat, or the connection closes with a code.</p>
+<div class="tip"><p><b>Test a lost connection.</b> Let a rule send two messages and close with code 1011. Does your app reconnect, and does it show what it missed?</p></div>
+<p>This is what an app makes of such messages:</p>
+<img class="narrow" src="../tracking.webp" width="1200" height="1160" loading="lazy" alt="A food delivery app that tracks an order. The courier Luca is 600 metres away.">
+<h2 id="send-now">Send now</h2>
+<p>Sends a message to every connected app, or to one of them, without changing a rule. Use it to try an idea, or to play the other person in a chat. It needs an app that is connected.</p>
+<video controls muted playsinline preload="none" poster="../clip-send.webp" width="1280" height="720" aria-label="Video without sound. An app tracks an order. In Mocker, someone clicks Send now and sends the status cancelled. The app shows it at once."><source src="../clip-send.mp4" type="video/mp4"></video>
+<h2 id="connections">Connections</h2>
+<p>Shows who connected, both sides of each conversation, and why a message got no answer. <b>Add reply for this message</b> creates the missing rule.</p>
+<img class="narrow" src="../connection.webp" width="1120" height="992" loading="lazy" alt="A conversation: the app sent track and got the order’s status, seconds apart. Another message matched no rule, with the reasons and a button to add a reply.">
+<h2 id="if-it-doesn-t-connect">If it doesn’t connect</h2>
+<table>
+<tr><th scope="row">From a web page</th><td>Turn on <a href="cors.html">Allow browser calls from any origin</a>. It also applies to WebSockets.</td></tr>
+<tr><th scope="row">Nothing in Connections</th><td>The path isn’t mocked. The attempt is in the <a href="request-log.html">request log</a>.</td></tr>
+<tr><th scope="row">Behind nginx</th><td>It must pass on the <code>Upgrade</code> headers. See <a href="server.html">On a server</a>.</td></tr>
+</table>
+<p>Not supported: Socket.IO, binary messages from Mocker, and passing messages from one app to another.</p>
+<nav class="turn" aria-label="Next and previous page"><a rel="prev" href="cors.html"><span>Previous</span>Browser apps and CORS</a><a rel="next" href="import-websockets.html"><span>Next</span>Start from a real service</a></nav>
+<p class="report">Something missing or wrong here? <a href="https://github.com/jootd/mocker/issues">Report it on GitHub</a>.</p>
+</main>
+</div>
+
+<dialog class="search" aria-label="Search the docs">
+  <input type="text" enterkeyhint="search" placeholder="Search the docs" aria-label="Search the docs" autocomplete="off" spellcheck="false">
+  <ul></ul>
+  <p role="status"></p>
+</dialog>
+<div id="said" role="status" class="hidden"></div>
+</body>
+</html>

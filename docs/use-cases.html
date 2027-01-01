@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What to use it for · Mocker docs</title>
+<meta name="description" content="When a mock API server helps, and when it’s the wrong tool.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#161513">
+<meta property="og:title" content="What to use it for · Mocker docs">
+<meta property="og:description" content="When a mock API server helps, and when it’s the wrong tool.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jootd.github.io/mocker-site/docs/use-cases.html">
+<meta property="og:image" content="https://jootd.github.io/mocker-site/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://jootd.github.io/mocker-site/docs/use-cases.html">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="stylesheet" href="docs.css?v=356411079">
+<script src="docs.js?v=3316728303" defer></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="top">
+  <a class="brand" href="./"><img src="../icon.svg" width="26" height="26" alt="">Mocker <span>docs</span></a>
+  <button class="find" type="button" hidden>Search <kbd></kbd></button>
+  <a href="../">Website</a>
+  <a href="https://github.com/jootd/mocker">GitHub</a>
+</header>
+
+<div class="layout">
+<details class="side" open>
+  <summary>Contents</summary>
+  <nav aria-label="Contents">
+    <p>Start</p>
+    <a href="./">What Mocker is</a>
+    <a href="use-cases.html" aria-current="page">What to use it for</a>
+    <a href="install.html">Install</a>
+    <a href="first-mock.html">Your first mock</a>
+    <p>Learn by doing</p>
+    <a href="tutorial.html">Tutorial: a whole app</a>
+    <a href="examples.html">Ready-made examples</a>
+    <p>Build mocks</p>
+    <a href="projects.html">Projects and endpoints</a>
+    <a href="response-rules.html">Response rules</a>
+    <a href="status-delay-headers.html">Status, delay and headers</a>
+    <a href="placeholders.html">Placeholders</a>
+    <a href="cors.html">Browser apps and CORS</a>
+    <p>Live connections</p>
+    <a href="websockets.html">WebSockets</a>
+    <a href="import-websockets.html">Start from a real service</a>
+    <p>See what happens</p>
+    <a href="request-log.html">Request log</a>
+    <a href="troubleshooting.html">When a call fails</a>
+    <p>Work with files and tools</p>
+    <a href="openapi.html">OpenAPI import</a>
+    <a href="export.html">Export and git</a>
+    <a href="ci.html">Automated tests and CI</a>
+    <a href="ai-agents.html">AI agents</a>
+    <p>Run it for a team</p>
+    <a href="server.html">On a server</a>
+    <a href="accounts.html">Accounts and tokens</a>
+    <a href="security.html">Security</a>
+    <p>Look things up</p>
+    <a href="settings.html">Settings</a>
+    <a href="limits.html">Limits</a>
+  </nav>
+</details>
+
+<main id="content" class="use-cases">
+<h1>What to use it for</h1>
+
+<div class="case">
+<h2 id="build-a-frontend-before-the-backend-is-ready">Build a frontend before the backend is ready</h2>
+<p>Agree on the API, mock it, and start. If there’s an OpenAPI file, importing it gives you every endpoint in one step. When the backend is done, change one address.</p>
+<p class="uses">Uses <a href="openapi.html">OpenAPI import</a>, <a href="placeholders.html">placeholders</a>, <a href="cors.html">CORS</a></p>
+</div>
+<div class="case">
+<h2 id="test-the-cases-that-rarely-happen">Test the cases that rarely happen</h2>
+<p>A declined card, an expired login, a 500, a reply that takes 10 seconds. Real services rarely fail when you want them to. Here each one is a response you can trigger whenever you like.</p>
+<p class="uses">Uses <a href="response-rules.html">response rules</a>, <a href="status-delay-headers.html">status and delay</a></p>
+</div>
+<div class="case">
+<h2 id="build-live-features">Build live features</h2>
+<p>Order tracking, chats, prices that move. Play a whole delivery in ten seconds, break the connection halfway, or type the support agent’s answer yourself.</p>
+<p class="uses">Uses <a href="websockets.html">WebSockets</a></p>
+</div>
+<div class="case">
+<h2 id="run-tests-without-the-real-service">Run tests without the real service</h2>
+<p>Tests that call a payment or email provider are slow, can cost money, and fail when that provider is down. Against Mocker they get the same answer every time.</p>
+<p class="uses">Uses <a href="export.html">mocks in git</a>, <a href="ci.html">CI</a></p>
+</div>
+<div class="case">
+<h2 id="find-out-what-your-app-really-sends">Find out what your app really sends</h2>
+<p>Point an app, a script or a webhook at Mocker and read the exact headers and body. This works even before you create an endpoint: any call to an existing project is logged.</p>
+<p class="uses">Uses the <a href="request-log.html">request log</a></p>
+</div>
+<div class="case">
+<h2 id="give-an-ai-agent-a-backend-to-work-against">Give an AI agent a backend to work against</h2>
+<p>A coding agent can create the mocks it needs, run your code, and read why a call failed, without touching a real system.</p>
+<p class="uses">Uses the <a href="ai-agents.html">MCP server</a></p>
+</div>
+<div class="case">
+<h2 id="share-one-fake-backend-with-a-team">Share one fake backend with a team</h2>
+<p>Put Mocker on a server and web, mobile and QA all use the same mocks. Also good for demos that shouldn’t depend on live data.</p>
+<p class="uses">Uses a <a href="server.html">server</a>, <a href="accounts.html">accounts</a></p>
+</div>
+
+<h2 id="when-it-s-the-wrong-tool">When it’s the wrong tool</h2>
+<ul>
+<li><b>You need a backend that remembers.</b> A <code>POST</code> doesn’t change what a later <code>GET</code> returns. Every answer depends only on the request itself.</li>
+<li><b>You want to check that the real API works.</b> A mock shows how your app reacts, not whether the real service still answers that way. Keep a few tests against the real one.</li>
+<li><b>You need to forward some calls to the real API</b> or record them on the way. Mocker only answers with mocks. For WebSockets, it can <a href="import-websockets.html">import a recording</a> from your browser.</li>
+<li><b>You need gRPC, Socket.IO or server-sent events.</b> Mocker answers HTTP requests and plain WebSockets.</li>
+</ul>
+<nav class="turn" aria-label="Next and previous page"><a rel="prev" href="./"><span>Previous</span>What Mocker is</a><a rel="next" href="install.html"><span>Next</span>Install</a></nav>
+<p class="report">Something missing or wrong here? <a href="https://github.com/jootd/mocker/issues">Report it on GitHub</a>.</p>
+</main>
+</div>
+
+<dialog class="search" aria-label="Search the docs">
+  <input type="text" enterkeyhint="search" placeholder="Search the docs" aria-label="Search the docs" autocomplete="off" spellcheck="false">
+  <ul></ul>
+  <p role="status"></p>
+</dialog>
+<div id="said" role="status" class="hidden"></div>
+</body>
+</html>

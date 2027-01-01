@@ -1,0 +1,64 @@
+{
+  "mocker": 1,
+  "projects": [
+    {
+      "name": "payment",
+      "cors": true,
+      "endpoints": [
+        {
+          "method": "POST",
+          "path": "/payments",
+          "responses": [
+            {
+              "name": "Card declined",
+              "status": 402,
+              "delayMs": 800,
+              "conditions": [
+                {
+                  "source": "body",
+                  "name": "cardNumber",
+                  "op": "regex",
+                  "value": "0002$"
+                }
+              ],
+              "body": "{\"error\": \"card_declined\"}"
+            },
+            {
+              "name": "Card expired",
+              "status": 402,
+              "delayMs": 800,
+              "conditions": [
+                {
+                  "source": "body",
+                  "name": "cardNumber",
+                  "op": "regex",
+                  "value": "0069$"
+                }
+              ],
+              "body": "{\"error\": \"expired_card\"}"
+            },
+            {
+              "name": "Provider is down",
+              "status": 503,
+              "conditions": [
+                {
+                  "source": "body",
+                  "name": "cardNumber",
+                  "op": "regex",
+                  "value": "0119$"
+                }
+              ],
+              "body": "{\"error\": \"processing_error\"}"
+            },
+            {
+              "name": "Paid",
+              "status": 201,
+              "delayMs": 800,
+              "body": "{\"id\": \"{{uuid}}\", \"amount\": {{body.amount}}, \"status\": \"paid\"}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

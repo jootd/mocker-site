@@ -35,12 +35,10 @@ code, pre, kbd { font-family: "Geist Mono", ui-monospace, monospace; font-size: 
 .side a:hover { color: var(--ink); }
 .side a[aria-current] { color: var(--ink); background: var(--raised); }
 
-main { padding: 0 0 120px; }
-section { padding: 44px 0 52px; border-bottom: 1px solid var(--line); }
-section:last-child { border: 0; }
+main { padding: 44px 0 80px; min-width: 0; }
 h1, h2 { font-weight: 500; letter-spacing: -0.015em; line-height: 1.25; text-wrap: balance; }
 h1 { font-size: 30px; letter-spacing: -0.025em; margin-bottom: 18px; }
-#what h1 { font-size: 40px; }
+.index h1 { font-size: 40px; }
 h2 { font-size: 18px; margin: 32px 0 10px; }
 main p, main li { color: var(--muted); text-wrap: pretty; }
 main p { margin: 14px 0; }
@@ -70,8 +68,8 @@ th, td { text-align: left; vertical-align: top; padding: 10px 16px 10px 0; borde
 th { font-weight: 500; }
 thead th { font-size: 13px; color: var(--faint); }
 th[scope="row"] { color: var(--ink); width: 11em; }
-main img { display: block; width: 100%; height: auto; margin: 24px 0; border: 1px solid var(--line-strong); border-radius: 12px; }
-main img.narrow { max-width: 600px; }
+main :is(img, video) { display: block; width: 100%; height: auto; margin: 24px 0; border: 1px solid var(--line-strong); border-radius: 12px; }
+main .narrow { max-width: 600px; }
 .beside { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 32px; align-items: start; }
 .beside img { margin: 14px 0; }
 
@@ -83,14 +81,44 @@ main img.narrow { max-width: 600px; }
 .asks { list-style: none; padding: 0; }
 .asks li { background: var(--raised); color: var(--ink); border-radius: 10px; padding: 10px 16px; }
 
+.turn { display: flex; justify-content: space-between; gap: 24px; margin-top: 64px; padding-top: 24px; border-top: 1px solid var(--line); }
+.turn a { text-decoration: none; padding: 6px 0; }
+.turn a:hover { color: var(--accent); }
+.turn a[rel="next"] { text-align: right; margin-left: auto; }
+.turn a span { display: block; font-size: 13px; color: var(--faint); }
+main .report { margin-top: 32px; font-size: 14px; color: var(--faint); }
+.file summary { cursor: pointer; color: var(--muted); padding: 8px 0; }
+.file summary:hover { color: var(--ink); }
+.file pre { max-height: 420px; overflow: auto; }
+.step { color: var(--accent); font-variant-numeric: tabular-nums; margin-right: 8px; }
+
+.find { display: flex; align-items: center; gap: 10px; font: inherit; color: var(--muted); background: var(--rail); border: 1px solid var(--line-strong); border-radius: 8px; min-height: 36px; padding: 0 12px; cursor: pointer; }
+.find[hidden] { display: none; }
+.find:hover { color: var(--ink); }
+.find kbd { font-size: 12px; padding: 1px 5px; }
+.search { width: min(620px, calc(100vw - 32px)); max-height: min(70vh, 560px); margin: 12vh auto auto; padding: 0; overflow: hidden; color: var(--ink); background: var(--rail); border: 1px solid var(--line-strong); border-radius: 12px; }
+.search[open] { display: flex; flex-direction: column; }
+.search::backdrop { background: rgb(0 0 0 / 0.6); }
+.search input { flex: none; font: inherit; color: var(--ink); background: none; border: 0; border-bottom: 1px solid var(--line); padding: 16px 18px; outline: none; }
+.search ul { list-style: none; padding: 6px; margin: 0; overflow-y: auto; }
+.search li a { display: block; padding: 10px 12px; border-radius: 8px; text-decoration: none; }
+.search li a:is(:hover, :focus-visible, .on) { background: var(--raised); }
+.search li span { display: block; font-size: 14px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.search p { color: var(--faint); font-size: 14px; padding: 0 18px 14px; margin: 0; }
+.search p:empty { display: none; }
+
 @media (max-width: 860px) {
   .layout { display: block; }
   .side { position: static; max-height: none; padding: 16px 0; border-bottom: 1px solid var(--line); }
   .side summary { display: list-item; cursor: pointer; padding: 6px 0; font-weight: 500; }
   .side nav { padding-top: 10px; }
   .side a { padding: 8px 10px; }
-  section { padding: 32px 0 40px; }
-  #what h1 { font-size: 34px; }
+  main { padding-top: 32px; }
+  .top { gap: 16px; }
+  .find kbd { display: none; }
+  .find { min-height: 40px; }
+  .turn { gap: 12px; }
+  .index h1 { font-size: 34px; }
   .beside { display: block; }
   table { font-size: 14px; }
   th[scope="row"] { width: 8em; }

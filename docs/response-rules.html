@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Response rules · Mocker docs</title>
+<meta name="description" content="Answer differently depending on the query, headers, path or body.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#161513">
+<meta property="og:title" content="Response rules · Mocker docs">
+<meta property="og:description" content="Answer differently depending on the query, headers, path or body.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jootd.github.io/mocker-site/docs/response-rules.html">
+<meta property="og:image" content="https://jootd.github.io/mocker-site/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://jootd.github.io/mocker-site/docs/response-rules.html">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="stylesheet" href="docs.css?v=356411079">
+<script src="docs.js?v=3316728303" defer></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="top">
+  <a class="brand" href="./"><img src="../icon.svg" width="26" height="26" alt="">Mocker <span>docs</span></a>
+  <button class="find" type="button" hidden>Search <kbd></kbd></button>
+  <a href="../">Website</a>
+  <a href="https://github.com/jootd/mocker">GitHub</a>
+</header>
+
+<div class="layout">
+<details class="side" open>
+  <summary>Contents</summary>
+  <nav aria-label="Contents">
+    <p>Start</p>
+    <a href="./">What Mocker is</a>
+    <a href="use-cases.html">What to use it for</a>
+    <a href="install.html">Install</a>
+    <a href="first-mock.html">Your first mock</a>
+    <p>Learn by doing</p>
+    <a href="tutorial.html">Tutorial: a whole app</a>
+    <a href="examples.html">Ready-made examples</a>
+    <p>Build mocks</p>
+    <a href="projects.html">Projects and endpoints</a>
+    <a href="response-rules.html" aria-current="page">Response rules</a>
+    <a href="status-delay-headers.html">Status, delay and headers</a>
+    <a href="placeholders.html">Placeholders</a>
+    <a href="cors.html">Browser apps and CORS</a>
+    <p>Live connections</p>
+    <a href="websockets.html">WebSockets</a>
+    <a href="import-websockets.html">Start from a real service</a>
+    <p>See what happens</p>
+    <a href="request-log.html">Request log</a>
+    <a href="troubleshooting.html">When a call fails</a>
+    <p>Work with files and tools</p>
+    <a href="openapi.html">OpenAPI import</a>
+    <a href="export.html">Export and git</a>
+    <a href="ci.html">Automated tests and CI</a>
+    <a href="ai-agents.html">AI agents</a>
+    <p>Run it for a team</p>
+    <a href="server.html">On a server</a>
+    <a href="accounts.html">Accounts and tokens</a>
+    <a href="security.html">Security</a>
+    <p>Look things up</p>
+    <a href="settings.html">Settings</a>
+    <a href="limits.html">Limits</a>
+  </nav>
+</details>
+
+<main id="content" class="response-rules">
+<h1>Response rules</h1>
+<p class="why"><b>Why it’s useful:</b> real APIs answer differently depending on what you send. Rules let one endpoint play the success, the validation error and the expired login.</p>
+<p>An endpoint’s responses are checked from top to bottom, and <b>the first match is sent</b>. Put specific ones first and a response without conditions last, to catch everything else.</p>
+<img class="narrow" src="../editor.webp" width="1204" height="816" loading="lazy" alt="A response that answers 402 after 800 milliseconds when the body field cardNumber ends in 0002.">
+<h2 id="example-an-order-that-can-fail">Example: an order that can fail</h2>
+<table>
+<thead><tr><th>Order</th><th>When</th><th>Answer</th></tr></thead>
+<tr><td>1</td><td>Header <code>Authorization</code> is absent</td><td>401 Not logged in</td></tr>
+<tr><td>2</td><td>Body field <code>card.number</code> equals <code>4000000000000002</code></td><td>402 Card declined</td></tr>
+<tr><td>3</td><td>Any request</td><td>201 Order placed</td></tr>
+</table>
+<p>Your app now reaches all three by changing what it sends. Nobody has to edit the mock between tests.</p>
+<h2 id="conditions">Conditions</h2>
+<p>A condition looks at one value. If a response has several, <b>all</b> of them must hold.</p>
+<table>
+<thead><tr><th>Looks at</th><th>Example name</th></tr></thead>
+<tr><td>Query parameter</td><td><code>page</code> in <code>?page=2</code></td></tr>
+<tr><td>Header</td><td><code>Authorization</code></td></tr>
+<tr><td>Path value</td><td><code>id</code> from <code>/users/{id}</code></td></tr>
+<tr><td>Body field</td><td><code>currency</code>, <code>user.email</code>, <code>items.0.sku</code>, from JSON or a form</td></tr>
+</table>
+<table>
+<thead><tr><th>Test</th><th>Holds when</th></tr></thead>
+<tr><td>equals</td><td>the value is the same</td></tr>
+<tr><td>contains</td><td>the value has this text in it</td></tr>
+<tr><td>regex</td><td>the pattern is found anywhere. Add <code>^</code> and <code>$</code> to match the whole value. Uses <a href="https://pkg.go.dev/regexp/syntax">Go syntax</a></td></tr>
+<tr><td>present</td><td>it was sent</td></tr>
+<tr><td>absent</td><td>it wasn’t sent</td></tr>
+</table>
+<p>Values are compared as text, so <code>25</code> matches both <code>25</code> and <code>"25"</code>. If a header, query parameter or list has several values, one match is enough.</p>
+<h2 id="whole-body">Whole body</h2>
+<p>A response can also have one rule for the body as a whole.</p>
+<table>
+<thead><tr><th>Rule</th><th>Matches when</th><th>Good for</th></tr></thead>
+<tr><td>Any body</td><td>always</td><td>most mocks</td></tr>
+<tr><td>Contains</td><td>the JSON has at least these fields. List items can be anywhere in the list</td><td>checking the part you care about</td></tr>
+<tr><td>Exact</td><td>the body is equal. In JSON, the order of keys doesn’t matter</td><td>one specific request</td></tr>
+<tr><td>JSON Schema</td><td>the JSON is valid for your schema. Only references inside the schema work</td><td>required fields and types</td></tr>
+</table>
+<div class="tip"><p><b>Turn Mocker into a validator.</b> Put a success with a JSON Schema first, and a 400 without conditions second. Badly formed requests now fail, as they would for real.</p></div>
+<nav class="turn" aria-label="Next and previous page"><a rel="prev" href="projects.html"><span>Previous</span>Projects and endpoints</a><a rel="next" href="status-delay-headers.html"><span>Next</span>Status, delay and headers</a></nav>
+<p class="report">Something missing or wrong here? <a href="https://github.com/jootd/mocker/issues">Report it on GitHub</a>.</p>
+</main>
+</div>
+
+<dialog class="search" aria-label="Search the docs">
+  <input type="text" enterkeyhint="search" placeholder="Search the docs" aria-label="Search the docs" autocomplete="off" spellcheck="false">
+  <ul></ul>
+  <p role="status"></p>
+</dialog>
+<div id="said" role="status" class="hidden"></div>
+</body>
+</html>

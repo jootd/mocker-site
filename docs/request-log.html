@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Request log · Mocker docs</title>
+<meta name="description" content="See every call, which rules were checked and why they failed.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#161513">
+<meta property="og:title" content="Request log · Mocker docs">
+<meta property="og:description" content="See every call, which rules were checked and why they failed.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jootd.github.io/mocker-site/docs/request-log.html">
+<meta property="og:image" content="https://jootd.github.io/mocker-site/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://jootd.github.io/mocker-site/docs/request-log.html">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="stylesheet" href="docs.css?v=356411079">
+<script src="docs.js?v=3316728303" defer></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="top">
+  <a class="brand" href="./"><img src="../icon.svg" width="26" height="26" alt="">Mocker <span>docs</span></a>
+  <button class="find" type="button" hidden>Search <kbd></kbd></button>
+  <a href="../">Website</a>
+  <a href="https://github.com/jootd/mocker">GitHub</a>
+</header>
+
+<div class="layout">
+<details class="side" open>
+  <summary>Contents</summary>
+  <nav aria-label="Contents">
+    <p>Start</p>
+    <a href="./">What Mocker is</a>
+    <a href="use-cases.html">What to use it for</a>
+    <a href="install.html">Install</a>
+    <a href="first-mock.html">Your first mock</a>
+    <p>Learn by doing</p>
+    <a href="tutorial.html">Tutorial: a whole app</a>
+    <a href="examples.html">Ready-made examples</a>
+    <p>Build mocks</p>
+    <a href="projects.html">Projects and endpoints</a>
+    <a href="response-rules.html">Response rules</a>
+    <a href="status-delay-headers.html">Status, delay and headers</a>
+    <a href="placeholders.html">Placeholders</a>
+    <a href="cors.html">Browser apps and CORS</a>
+    <p>Live connections</p>
+    <a href="websockets.html">WebSockets</a>
+    <a href="import-websockets.html">Start from a real service</a>
+    <p>See what happens</p>
+    <a href="request-log.html" aria-current="page">Request log</a>
+    <a href="troubleshooting.html">When a call fails</a>
+    <p>Work with files and tools</p>
+    <a href="openapi.html">OpenAPI import</a>
+    <a href="export.html">Export and git</a>
+    <a href="ci.html">Automated tests and CI</a>
+    <a href="ai-agents.html">AI agents</a>
+    <p>Run it for a team</p>
+    <a href="server.html">On a server</a>
+    <a href="accounts.html">Accounts and tokens</a>
+    <a href="security.html">Security</a>
+    <p>Look things up</p>
+    <a href="settings.html">Settings</a>
+    <a href="limits.html">Limits</a>
+  </nav>
+</details>
+
+<main id="content" class="request-log">
+<h1>Request log</h1>
+<p class="why"><b>Why it’s useful:</b> instead of guessing why a call failed, you read what arrived and which rule rejected it.</p>
+<div class="beside">
+<div>
+<p>Each call shows its headers and body, every rule that was checked, and the reason each one failed. The list updates by itself, and <b>Unanswered</b> shows only the calls no mock answered.</p>
+<h2 id="fix-it-from-the-log">Fix it from the log</h2>
+<ul>
+<li><b>Mock /users/{id}</b> creates the missing endpoint. Mocker suggests braces for parts that look like ids.</li>
+<li><b>Add response for this request</b> creates a response for that exact query and body.</li>
+<li><b>Turn on CORS</b> appears when a browser was blocked.</li>
+</ul>
+</div>
+<img src="../log.webp" width="884" height="880" loading="lazy" alt="A failed call: the body field amount is 12 EUR, but the rule expected digits only. A button offers to add a response for this request.">
+</div>
+<div class="tip"><p><b>Build mocks by using your app.</b> Create an empty project, point your app at it and click around. Every call it needs appears under Unanswered, ready to be mocked.</p></div>
+<h2 id="what-is-kept">What is kept</h2>
+<p>The last 300 calls, counted over all projects, in memory only. They’re gone after a restart. The values of <code>Authorization</code>, <code>Proxy-Authorization</code>, <code>Cookie</code> and <code>X-Api-Key</code> are hidden. Query strings and bodies are <b>not</b>, and bodies are cut off after 64 KB.</p>
+<nav class="turn" aria-label="Next and previous page"><a rel="prev" href="import-websockets.html"><span>Previous</span>Start from a real service</a><a rel="next" href="troubleshooting.html"><span>Next</span>When a call fails</a></nav>
+<p class="report">Something missing or wrong here? <a href="https://github.com/jootd/mocker/issues">Report it on GitHub</a>.</p>
+</main>
+</div>
+
+<dialog class="search" aria-label="Search the docs">
+  <input type="text" enterkeyhint="search" placeholder="Search the docs" aria-label="Search the docs" autocomplete="off" spellcheck="false">
+  <ul></ul>
+  <p role="status"></p>
+</dialog>
+<div id="said" role="status" class="hidden"></div>
+</body>
+</html>

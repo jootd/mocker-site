@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Export and git · Mocker docs</title>
+<meta name="description" content="Keep mocks next to your code, and load them back.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#161513">
+<meta property="og:title" content="Export and git · Mocker docs">
+<meta property="og:description" content="Keep mocks next to your code, and load them back.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jootd.github.io/mocker-site/docs/export.html">
+<meta property="og:image" content="https://jootd.github.io/mocker-site/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://jootd.github.io/mocker-site/docs/export.html">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="stylesheet" href="docs.css?v=356411079">
+<script src="docs.js?v=3316728303" defer></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="top">
+  <a class="brand" href="./"><img src="../icon.svg" width="26" height="26" alt="">Mocker <span>docs</span></a>
+  <button class="find" type="button" hidden>Search <kbd></kbd></button>
+  <a href="../">Website</a>
+  <a href="https://github.com/jootd/mocker">GitHub</a>
+</header>
+
+<div class="layout">
+<details class="side" open>
+  <summary>Contents</summary>
+  <nav aria-label="Contents">
+    <p>Start</p>
+    <a href="./">What Mocker is</a>
+    <a href="use-cases.html">What to use it for</a>
+    <a href="install.html">Install</a>
+    <a href="first-mock.html">Your first mock</a>
+    <p>Learn by doing</p>
+    <a href="tutorial.html">Tutorial: a whole app</a>
+    <a href="examples.html">Ready-made examples</a>
+    <p>Build mocks</p>
+    <a href="projects.html">Projects and endpoints</a>
+    <a href="response-rules.html">Response rules</a>
+    <a href="status-delay-headers.html">Status, delay and headers</a>
+    <a href="placeholders.html">Placeholders</a>
+    <a href="cors.html">Browser apps and CORS</a>
+    <p>Live connections</p>
+    <a href="websockets.html">WebSockets</a>
+    <a href="import-websockets.html">Start from a real service</a>
+    <p>See what happens</p>
+    <a href="request-log.html">Request log</a>
+    <a href="troubleshooting.html">When a call fails</a>
+    <p>Work with files and tools</p>
+    <a href="openapi.html">OpenAPI import</a>
+    <a href="export.html" aria-current="page">Export and git</a>
+    <a href="ci.html">Automated tests and CI</a>
+    <a href="ai-agents.html">AI agents</a>
+    <p>Run it for a team</p>
+    <a href="server.html">On a server</a>
+    <a href="accounts.html">Accounts and tokens</a>
+    <a href="security.html">Security</a>
+    <p>Look things up</p>
+    <a href="settings.html">Settings</a>
+    <a href="limits.html">Limits</a>
+  </nav>
+</details>
+
+<main id="content" class="export">
+<h1>Export and git</h1>
+<p class="why"><b>Why it’s useful:</b> mocks can live next to your code. Changes get reviewed, and everyone starts from the same set.</p>
+<p>Export one project from its menu, or everything at once:</p>
+<pre>curl -H "Authorization: Bearer $TOKEN" http://localhost:8080/_mocker/api/export &gt; mocks.mocker.json</pre>
+<p>The file has no ids or dates, so git shows only what you really changed. Load it back with:</p>
+<pre>curl -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
+  --data-binary @mocks.mocker.json 'http://localhost:8080/_mocker/api/import?existing=replace'</pre>
+<table>
+<thead><tr><th>If a project already exists</th><th>Result</th></tr></thead>
+<tr><td><code>existing=replace</code></td><td>its endpoints are deleted and replaced by the file’s</td></tr>
+<tr><td><code>existing=copy</code></td><td>the import is added as <code>food-2</code></td></tr>
+<tr><td>neither</td><td>nothing is imported, and you get a 409</td></tr>
+</table>
+<p>If anything in the file is wrong, nothing is imported.</p>
+<h2 id="websockets-have-their-own-file">WebSockets have their own file</h2>
+<p>These files have HTTP endpoints only, and importing one leaves your WebSocket endpoints alone. <b>Export WebSockets</b> is in the <b>…</b> menu next to WebSockets. Import the HTTP file first, because it creates the project.</p>
+<p>From a terminal, use the project’s number, which is in the address of its pages (<code>/p/1</code>):</p>
+<pre>curl -H "Authorization: Bearer $TOKEN" http://localhost:8080/_mocker/api/sockets/projects/1/export &gt; food.websockets.json
+curl -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
+  --data-binary @food.websockets.json http://localhost:8080/_mocker/api/sockets/projects/1/import</pre>
+<p>Endpoints with the same path are replaced, and the others stay.</p>
+<h2 id="writing-a-file-by-hand">Writing a file by hand</h2>
+<p>Whatever you leave out gets its default: status 200, JSON, no delay, any request.</p>
+<pre id="shop-file" data-label="food.mocker.json">{
+  "mocker": 1,
+  "projects": [{
+    "name": "food",
+    "endpoints": [
+      {
+        "method": "GET",
+        "path": "/users/{id}",
+        "responses": [
+          { "name": "User", "body": "{\"id\": {{path.id}}, \"name\": \"Ana\"}" }
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/orders",
+        "responses": [
+          {
+            "name": "Not logged in",
+            "conditions": [{ "source": "header", "name": "Authorization", "op": "absent" }],
+            "status": 401
+          },
+          {
+            "name": "Card declined",
+            "conditions": [{ "source": "body", "name": "card.number", "op": "equals", "value": "4000000000000002" }],
+            "status": 402,
+            "delayMs": 800,
+            "body": "{\"error\": \"card_declined\"}"
+          },
+          {
+            "name": "Order placed",
+            "status": 201,
+            "body": "{\"id\": \"{{uuid}}\", \"email\": {{body.email}}}"
+          }
+        ]
+      }
+    ]
+  }]
+}</pre>
+<nav class="turn" aria-label="Next and previous page"><a rel="prev" href="openapi.html"><span>Previous</span>OpenAPI import</a><a rel="next" href="ci.html"><span>Next</span>Automated tests and CI</a></nav>
+<p class="report">Something missing or wrong here? <a href="https://github.com/jootd/mocker/issues">Report it on GitHub</a>.</p>
+</main>
+</div>
+
+<dialog class="search" aria-label="Search the docs">
+  <input type="text" enterkeyhint="search" placeholder="Search the docs" aria-label="Search the docs" autocomplete="off" spellcheck="false">
+  <ul></ul>
+  <p role="status"></p>
+</dialog>
+<div id="said" role="status" class="hidden"></div>
+</body>
+</html>
