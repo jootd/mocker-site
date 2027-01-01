@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mocker: a mock HTTP server with a web UI</title>
-<meta name="description" content="Mock HTTP server with a web UI, request log, OpenAPI import and MCP server. Written in Go, stores everything in one SQLite file. MIT licensed.">
+<meta name="description" content="Mock HTTP and WebSocket server with a web UI, request log, OpenAPI import and MCP server. Written in Go, stores everything in one SQLite file. MIT licensed.">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#161513">
 <meta property="og:title" content="Mocker">
@@ -22,6 +22,7 @@
 <body>
 <nav aria-label="Main">
   <a class="brand" href="#top"><img src="icon.svg" width="26" height="26" alt="">Mocker</a>
+  <a href="#websockets">WebSockets</a>
   <a href="#agents">MCP</a>
   <a href="docs/">Docs</a>
   <a href="https://github.com/jootd/mocker">GitHub</a>
@@ -85,6 +86,16 @@
   <img src="log.webp" width="884" height="880" loading="lazy" alt="A failed call in Mocker’s log. The amount was “12 EUR” but digits were expected. A button offers to add a response for this request.">
 </section>
 
+<section id="websockets" class="split" aria-labelledby="ws">
+  <div>
+    <h2 id="ws">WebSockets</h2>
+    <p>For live prices, chats and order tracking. Rules decide what is sent when an app connects or says something, with a delay before each message.</p>
+    <p><b>Send now</b> pushes a message to connected apps by hand. The log shows both sides, and why a message got no answer.</p>
+    <p>Start from an AsyncAPI file, or from a recording of a real site made in Chrome. <a href="docs/#websockets">How it works</a></p>
+  </div>
+  <img src="connection.webp" width="1120" height="1050" loading="lazy" alt="A WebSocket conversation in Mocker. The app asked to track an order and got accepted, preparing and on its way, seconds apart. Its next message matched no rule, and a button offers to add a reply.">
+</section>
+
 <section class="more" aria-label="More features">
   <div>
     <h2>OpenAPI import</h2>
@@ -100,7 +111,7 @@
   </div>
   <div>
     <h2>Limitations</h2>
-    <p>Mocks answer without a login, so don’t put real secrets in them. There are no per-project permissions and no change history.</p>
+    <p>Mocks don’t remember earlier calls. They answer without a login, so don’t put real secrets in them. There are no per-project permissions and no change history.</p>
   </div>
 </section>
 

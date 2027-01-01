@@ -41,6 +41,9 @@
     <a href="#answers">Status, delay and headers</a>
     <a href="#placeholders">Placeholders</a>
     <a href="#cors">Browser apps and CORS</a>
+    <p>Live connections</p>
+    <a href="#websockets">WebSockets</a>
+    <a href="#ws-import">Start from a real service</a>
     <p>See what happens</p>
     <a href="#log">Request log</a>
     <a href="#errors">When a call fails</a>
@@ -78,6 +81,7 @@
 <tr><th scope="row">Response</th><td>One possible answer: status, headers, delay and body. An endpoint can have several.</td></tr>
 <tr><th scope="row">Rule</th><td>When a response is used, such as “the <code>Authorization</code> header is missing”.</td></tr>
 </table>
+<p>Apps that keep a connection open, for a chat or live prices, use <a href="#websockets">WebSocket endpoints</a> in the same project.</p>
 </section>
 
 <section id="use-cases">
@@ -92,6 +96,11 @@
 <h2>Test the cases that rarely happen</h2>
 <p>A declined card, an expired login, a 500, a reply that takes 10 seconds. Real services rarely fail when you want them to. Here each one is a response you can trigger whenever you like.</p>
 <p class="uses">Uses <a href="#rules">response rules</a>, <a href="#answers">status and delay</a></p>
+</div>
+<div class="case">
+<h2>Build live features</h2>
+<p>Order tracking, chats, prices that move. Play a whole delivery in ten seconds, break the connection halfway, or type the support agent’s answer yourself.</p>
+<p class="uses">Uses <a href="#websockets">WebSockets</a></p>
 </div>
 <div class="case">
 <h2>Run tests without the real service</h2>
@@ -119,7 +128,7 @@
 <li><b>You need a backend that remembers.</b> A <code>POST</code> doesn’t change what a later <code>GET</code> returns. Every answer depends only on the request itself.</li>
 <li><b>You want to check that the real API works.</b> A mock shows how your app reacts, not whether the real service still answers that way. Keep a few tests against the real one.</li>
 <li><b>You need to forward some calls to the real API</b> or record them. Mocker only answers with mocks.</li>
-<li><b>You need WebSockets or gRPC.</b> Mocker answers plain HTTP requests.</li>
+<li><b>You need gRPC, Socket.IO or server-sent events.</b> Mocker answers HTTP requests and plain WebSockets.</li>
 </ul>
 </section>
 
@@ -272,6 +281,69 @@ docker logs mocker</pre>
 <p>Mobile apps, servers and curl don’t need this.</p>
 </section>
 
+<section id="websockets">
+<h1>WebSockets</h1>
+<p class="why"><b>Why it’s useful:</b> live features are hard to test, because you can’t make a real server send the right message at the right moment. Here you can.</p>
+<p>With HTTP, your app asks and gets one answer. A WebSocket stays open, and both sides can send at any time. Mocker plays the server.</p>
+<h2>Your first one</h2>
+<ol>
+<li>Click <b>+</b> next to <b>WebSockets</b> in the sidebar and enter <code>/orders/{id}</code>.</li>
+<li>Open the browser’s console on the Mocker page and connect:
+<pre>const ws = new WebSocket("ws://localhost:8080/shop/orders/42")
+ws.onmessage = (e) =&gt; console.log(e.data)</pre></li>
+<li>Send something. A new endpoint sends every message back:
+<pre>ws.send("hello")</pre></li>
+<li>Open the <b>Connections</b> tab to see both messages.</li>
+</ol>
+<p>On a server with HTTPS, the address starts with <code>wss://</code>.</p>
+<h2>Rules</h2>
+<p>They’re checked from top to bottom, and the first match is used, as for <a href="#rules">responses</a>.</p>
+<table>
+<thead><tr><th>When</th><th>What happens</th><th>Good for</th></tr></thead>
+<tr><td>A message arrives</td><td>sends one or more messages. Without a match, nothing is sent</td><td>“track” gets the order’s status</td></tr>
+<tr><td>An app connects</td><td>sends messages right away</td><td>a greeting, or the current prices</td></tr>
+<tr><td>Refuse to connect</td><td>answers with an HTTP error, such as 401</td><td>an expired login</td></tr>
+</table>
+<p>Conditions on the query, headers and path look at how the app connected. Body fields look at the message it sent.</p>
+<img class="narrow" src="../socket.webp" width="1192" height="804" loading="lazy" alt="Four messages of one rule: accepted, preparing, on its way and delivered, each with a delay. The third is open for editing below the list.">
+<p>Each message can wait before it’s sent, and can use <a href="#placeholders">placeholders</a>: <code>{{body.type}}</code> is a field of the app’s message. Afterwards, the connection stays open, the messages repeat, or the connection closes with a code.</p>
+<div class="tip"><p><b>Test a lost connection.</b> Let a rule send two messages and close with code 1011. Does your app reconnect, and does it show what it missed?</p></div>
+<h2>Send now</h2>
+<p>Sends a message to every connected app, or to one of them, without changing a rule. Use it to try an idea, or to play the other person in a chat. It needs an app that is connected.</p>
+<h2>Connections</h2>
+<p>Shows who connected, both sides of each conversation, and why a message got no answer. <b>Add reply for this message</b> creates the missing rule.</p>
+<img class="narrow" src="../connection.webp" width="1120" height="1050" loading="lazy" alt="A conversation: the app sent track and got three status messages. Its next message matched no rule, with the reason for each rule and a button to add a reply.">
+<h2>If it doesn’t connect</h2>
+<table>
+<tr><th scope="row">From a web page</th><td>Turn on <a href="#cors">Allow browser calls from any origin</a>. It also applies to WebSockets.</td></tr>
+<tr><th scope="row">Nothing in Connections</th><td>The path isn’t mocked. The attempt is in the <a href="#log">request log</a>.</td></tr>
+<tr><th scope="row">Behind nginx</th><td>It must pass on the <code>Upgrade</code> headers. See <a href="#server">On a server</a>.</td></tr>
+</table>
+<p>Not supported: Socket.IO, binary messages from Mocker, and passing messages from one app to another.</p>
+</section>
+
+<section id="ws-import">
+<h1>Start from a real service</h1>
+<p class="why"><b>Why it’s useful:</b> you get real messages with real timing, instead of typing them.</p>
+<p>Choose <b>Import WebSockets…</b> in the <b>…</b> menu next to WebSockets. You see what the file would become and pick what to keep.</p>
+<table>
+<thead><tr><th></th><th>Recording</th><th>AsyncAPI 2.x or 3.x</th></tr></thead>
+<tr><td>Comes from</td><td>Chrome or Edge, from any site that uses WebSockets</td><td>the service’s docs, or your backend team</td></tr>
+<tr><td>Has</td><td>real messages and delays</td><td>every documented message</td></tr>
+<tr><td>Lacks</td><td>whatever didn’t happen meanwhile</td><td>when the server sends something by itself</td></tr>
+</table>
+<h2>Make a recording</h2>
+<ol>
+<li>Open DevTools, then <b>Network</b>.</li>
+<li>Load the page while DevTools is open, and wait until some messages came in.</li>
+<li>Click the download button (<b>Export HAR</b>), and import that file.</li>
+</ol>
+<p>Firefox leaves the messages out of its files, so record in Chrome or Edge. The mock works for every browser. Up to 1,000 messages are kept for each question of the app.</p>
+<div class="tip"><p><b>Look before you share.</b> Recorded messages can contain tokens and private data. Mocker leaves out query strings, headers and cookies, but not what is in the messages.</p></div>
+<h2>With an AsyncAPI file</h2>
+<p>Requests with a documented reply become rules. Of the messages the server sends by itself, you choose which ones are sent when an app connects. Compare the result with the real service: documents are often incomplete.</p>
+</section>
+
 <section id="log">
 <h1>Request log</h1>
 <p class="why"><b>Why it’s useful:</b> instead of guessing why a call failed, you read what arrived and which rule rejected it.</p>
@@ -307,6 +379,7 @@ docker logs mocker</pre>
 <tr><th scope="row">The log is empty</th><td>The app isn’t calling Mocker. Check its API address. From a phone or another container, <code>localhost</code> means that device, not your computer.</td></tr>
 <tr><th scope="row">The wrong response is sent</th><td>A response higher in the list matched first. Move the specific one up.</td></tr>
 <tr><th scope="row">The browser reports a CORS error</th><td>Turn on <a href="#cors">CORS</a> for the project.</td></tr>
+<tr><th scope="row">A WebSocket doesn’t connect</th><td>See <a href="#websockets">WebSockets</a>.</td></tr>
 <tr><th scope="row">Another computer can’t connect</th><td>By default only your own computer can. Start with <code>--addr :8080</code>.</td></tr>
 </table>
 </section>
@@ -340,6 +413,13 @@ docker logs mocker</pre>
 <tr><td>neither</td><td>nothing is imported, and you get a 409</td></tr>
 </table>
 <p>If anything in the file is wrong, nothing is imported.</p>
+<h2>WebSockets have their own file</h2>
+<p>These files have HTTP endpoints only, and importing one leaves your WebSocket endpoints alone. <b>Export WebSockets</b> is in the <b>…</b> menu next to WebSockets. Import the HTTP file first, because it creates the project.</p>
+<p>From a terminal, use the project’s number, which is in the address of its pages (<code>/p/1</code>):</p>
+<pre>curl -H "Authorization: Bearer $TOKEN" http://localhost:8080/_mocker/api/sockets/projects/1/export &gt; shop.websockets.json
+curl -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
+  --data-binary @shop.websockets.json http://localhost:8080/_mocker/api/sockets/projects/1/import</pre>
+<p>Endpoints with the same path are replaced, and the others stay.</p>
 <h2>Writing a file by hand</h2>
 <p>Whatever you leave out gets its default: status 200, JSON, no delay, any request.</p>
 <pre id="shop-file" data-label="shop.mocker.json">{
@@ -392,7 +472,9 @@ curl -fsS --retry 20 --retry-connrefused --retry-delay 1 -o /dev/null \
   http://localhost:8080/_mocker/api/import
 
 API_URL=http://localhost:8080/shop npm test</pre>
-<p>Replace the last line with your own test command.</p>
+<p>Replace the last line with your own test command. If you have WebSocket mocks, load them before it. In a fresh Mocker, the first project is number 1:</p>
+<pre id="ci-sockets">curl -fsS -o /dev/null -H 'Content-Type: application/json' --data-binary @shop.websockets.json \
+  http://localhost:8080/_mocker/api/sockets/projects/1/import</pre>
 <ul>
 <li><b>Trigger a case with data, not edits.</b> Send the declined card number to get a 402. Tests can then run at the same time without disturbing each other.</li>
 <li><b>Catch missing mocks.</b> Make your tests fail on any answer with an <code>X-Mocker-Error</code> header.</li>
@@ -419,6 +501,18 @@ API_URL=http://localhost:8080/shop npm test</pre>
 <tr><td><code>import_mocks</code></td><td>import an OpenAPI or Mocker file</td></tr>
 <tr><td><code>list_requests</code>, <code>get_request</code></td><td>read the log and why a call failed</td></tr>
 <tr><td><code>clear_requests</code></td><td>empty a project’s log</td></tr>
+</table>
+<h2>WebSocket tools</h2>
+<p>These are a second server with the same token:</p>
+<pre>claude mcp add --transport http mocker-websockets http://localhost:8080/_mocker/mcp/sockets --header "Authorization: Bearer $TOKEN"</pre>
+<table>
+<thead><tr><th>Tool</th><th>What the agent can do</th></tr></thead>
+<tr><td><code>list_websockets</code></td><td>look at endpoints and their rules</td></tr>
+<tr><td><code>put_websocket</code></td><td>create an endpoint, or replace all its rules</td></tr>
+<tr><td><code>delete_websocket</code></td><td>delete one</td></tr>
+<tr><td><code>import_websockets</code></td><td>import an AsyncAPI file, a recording or a Mocker file</td></tr>
+<tr><td><code>send_message</code></td><td>send something to connected apps</td></tr>
+<tr><td><code>list_connections</code>, <code>get_connection</code></td><td>read conversations and why a message got no answer</td></tr>
 </table>
 <p>An agent can change and delete every project, as you can, and there’s no undo. Export anything you want to keep. You can revoke its token under <b>Your account</b>.</p>
 </section>
@@ -463,6 +557,10 @@ docker compose logs mocker</pre>
     proxy_set_header X-Forwarded-Proto $scheme;
     proxy_set_header X-Forwarded-For $remote_addr;
     client_max_body_size 32m;
+    # For WebSockets:
+    proxy_http_version 1.1;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection $http_connection;
 }</pre>
 </section>
 
@@ -486,7 +584,7 @@ docker compose exec mocker mocker reset-password NAME   # with Docker</pre>
 <h1>Security</h1>
 <ul>
 <li><b>Mocks are public to anyone who can reach Mocker.</b> The login protects editing, not the mocks, because your apps have to call them. Don’t put real secrets or customer data in a mock.</li>
-<li><b>Everyone on the team can read the request log.</b> Common login headers are hidden, but bodies and query strings aren’t. Send test data.</li>
+<li><b>Everyone on the team can read the request log and WebSocket conversations.</b> Common login headers are hidden, but bodies and query strings aren’t. Send test data.</li>
 <li><b>There are no permissions per project</b> and no history of changes. Keep exports in git if you need to go back.</li>
 <li><b>Use <code>--no-login</code> only where nobody else can connect,</b> such as your own computer or a CI job.</li>
 <li>Mocked HTML pages run in a sandbox, without cookies or local storage, so a script in one can’t use your login.</li>
@@ -523,6 +621,8 @@ docker compose exec mocker mocker reset-password NAME   # with Docker</pre>
 <tr><th scope="row">Delay</th><td>60 seconds</td></tr>
 <tr><th scope="row">Request log</th><td>300 calls over all projects, 64 KB of each body, until restart</td></tr>
 <tr><th scope="row">Status codes</th><td>200 to 599</td></tr>
+<tr><th scope="row">WebSockets</th><td>1,000 open connections, 1 MB for each message from an app, 2,000 messages in a rule</td></tr>
+<tr><th scope="row">WebSocket log</th><td>100 connections over all projects, the latest 200 messages or 256 KB of each, until restart</td></tr>
 <tr><th scope="row">Project names</th><td>Letters, numbers, dots, dashes, underscores and <code>~</code>, up to 100 characters</td></tr>
 </table>
 <p>Something missing or wrong here? <a href="https://github.com/jootd/mocker/issues">Report it on GitHub</a>.</p>
