@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mocker: a mock HTTP server with a web UI</title>
-<meta name="description" content="Mock HTTP and WebSocket server with a web UI, request log, OpenAPI import and MCP server. Written in Go, stores everything in one SQLite file. MIT licensed.">
+<title>Mocker: a mock API server with a web UI</title>
+<meta name="description" content="Mock API server for HTTP and WebSockets, with a web UI, request log, OpenAPI import and MCP server. Written in Go, stores everything in one SQLite file. MIT licensed.">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#161513">
 <meta property="og:title" content="Mocker">
-<meta property="og:description" content="A mock HTTP server with a web UI.">
+<meta property="og:description" content="A mock API server with a web UI.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://jootd.github.io/mocker-site/">
 <meta property="og:image" content="https://jootd.github.io/mocker-site/og.png">
@@ -29,8 +29,8 @@
 </nav>
 
 <header id="top">
-  <h1>A mock HTTP server with a web UI</h1>
-  <p class="lead">Define endpoints and responses in the browser, point your app at them, and see every request it sends. Written in Go. One binary, one SQLite file.</p>
+  <h1>A mock API server with a web UI</h1>
+  <p class="lead">Stand in for HTTP and WebSocket APIs. Decide in the browser what they answer, point your app at them, and see everything it sends. Written in Go. One binary, one SQLite file.</p>
   <div class="install">
       <code id="command1" tabindex="0" aria-label="Install command">curl -fsSL https://raw.githubusercontent.com/<wbr>jootd/mocker/main/<wbr>install.sh | sh</code>
       <button class="primary copy" type="button" data-copies="command1" hidden>Copy</button>
@@ -39,7 +39,7 @@
 </header>
 
 <main>
-<img class="app" src="app.webp" width="2360" height="1400" alt="Mocker with a project called shop open. Its endpoints are on the left, the three responses of POST /orders in the middle, and the Card declined response open for editing on the right.">
+<img class="app" src="app.webp" width="2360" height="1400" alt="Mocker with a project called food open. Its endpoints are on the left, the responses of POST /orders in the middle, and the Card declined response open for editing on the right.">
 
 <section class="split" aria-labelledby="use">
   <div>
@@ -47,7 +47,7 @@
     <p>Each project is served under its own path. Use that as the base URL of your API.</p>
   </div>
   <pre class="diff"><del>- API_URL=https://api.example.com</del>
-<ins>+ API_URL=http://localhost:8080/shop</ins></pre>
+<ins>+ API_URL=http://localhost:8080/food</ins></pre>
 </section>
 
 <section id="agents" class="split" aria-labelledby="mcp">
@@ -59,11 +59,11 @@
   </div>
   <figure class="agent">
     <figcaption>Example</figcaption>
-    <p class="ask">GET /shop/coupons fails. Check the log and mock it.</p>
+    <p class="ask">GET /food/coupons fails. Check the log and mock it.</p>
     <ol>
-      <li><code>list_requests</code><span>GET /shop/coupons got a 404. No endpoint matches it.</span></li>
+      <li><code>list_requests</code><span>GET /food/coupons got a 404. No endpoint matches it.</span></li>
       <li><code>put_endpoint</code><span>GET /coupons now answers 200 with 10 percent off.</span></li>
-      <li><code>list_requests</code><span>GET /shop/coupons got a 200.</span></li>
+      <li><code>list_requests</code><span>GET /food/coupons got a 200.</span></li>
     </ol>
     <p>There was no endpoint for GET /coupons. I added one, and it returns 200 now.</p>
   </figure>
@@ -75,7 +75,7 @@
     <p>An endpoint can have several responses. They’re checked top to bottom, and the first match is sent. Rules match on query, header, path or body.</p>
     <p>Each response has its own status, headers, delay and body. Bodies can use values from the request, such as <code>{{body.email}}</code>.</p>
   </div>
-  <img src="editor.webp" width="1204" height="804" loading="lazy" alt="Editing a response in Mocker: when the body field card.number equals a certain number, answer 402 with JSON after 800 milliseconds.">
+  <img src="editor.webp" width="1204" height="816" loading="lazy" alt="Editing a response in Mocker: when the body field cardNumber ends in 0002, answer 402 with JSON after 800 milliseconds.">
 </section>
 
 <section class="split" aria-labelledby="log">
@@ -93,7 +93,16 @@
     <p><b>Send now</b> pushes a message to connected apps by hand. The log shows both sides, and why a message got no answer.</p>
     <p>Start from an AsyncAPI file, or from a recording of a real site made in Chrome. <a href="docs/#websockets">How it works</a></p>
   </div>
-  <img src="connection.webp" width="1120" height="1050" loading="lazy" alt="A WebSocket conversation in Mocker. The app asked to track an order and got accepted, preparing and on its way, seconds apart. Its next message matched no rule, and a button offers to add a reply.">
+  <img src="connection.webp" width="1120" height="992" loading="lazy" alt="A WebSocket conversation in Mocker. The food app asked to track an order and got its status, seconds apart. Another message matched no rule, and a button offers to add a reply.">
+</section>
+
+<section class="split" aria-labelledby="example">
+  <div>
+    <h2 id="example">A whole app without a backend</h2>
+    <p>This food delivery app has no server of its own. Login, menus, payment errors, live tracking and support chat all come from Mocker.</p>
+    <p>Its code doesn’t know that. When the real backend is ready, one address changes.</p>
+  </div>
+  <img src="tracking.webp" width="1200" height="1160" loading="lazy" alt="A food delivery app. The order was accepted, cooked and picked up, and the courier Luca is 600 metres away. Below are the items and the total.">
 </section>
 
 <section class="more" aria-label="More features">

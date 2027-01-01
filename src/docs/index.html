@@ -66,17 +66,17 @@
 
 <section id="what">
 <h1>What Mocker is</h1>
-<p class="lead">Mocker is a stand-in for an API. You decide what it answers, point your app at it instead of the real one, and see every request your app sends.</p>
+<p class="lead">Mocker is a stand-in for an API. You decide what it answers, point your app at it instead of the real one, and see everything your app sends. It works for HTTP APIs and for WebSockets.</p>
 <p>Your app needs an API that is unfinished, costs money, is hard to break on purpose, or belongs to someone else. Mocker gives you an address that behaves the way you need:</p>
 <pre class="diff"><del>- API_URL=https://api.example.com</del>
-<ins>+ API_URL=http://localhost:8080/shop</ins></pre>
-<p>Your app’s code stays the same. It still makes real HTTP calls, so its networking, error handling and loading states are all exercised.</p>
-<img src="../app.webp" width="2360" height="1400" alt="Mocker with a project called shop open. Endpoints on the left, the three responses of POST /orders in the middle, and one response open for editing on the right.">
+<ins>+ API_URL=http://localhost:8080/food</ins></pre>
+<p>Your app’s code stays the same. It still makes real HTTP calls and WebSocket connections, so its networking, error handling and loading states are all exercised.</p>
+<img src="../app.webp" width="2360" height="1400" alt="Mocker with a project called food open. Endpoints on the left, the responses of POST /orders in the middle, and one response open for editing on the right.">
 <p>It’s one program that keeps everything in one SQLite file. You edit mocks in the browser, and a saved change is live at once.</p>
 
 <h2>The four words to know</h2>
 <table>
-<tr><th scope="row">Project</th><td>One API you’re standing in for, such as <code>shop</code>. Its name is the first part of the address.</td></tr>
+<tr><th scope="row">Project</th><td>One API you’re standing in for, such as <code>food</code>. Its name is the first part of the address.</td></tr>
 <tr><th scope="row">Endpoint</th><td>A method and a path in that project, such as <code>GET /users/{id}</code>.</td></tr>
 <tr><th scope="row">Response</th><td>One possible answer: status, headers, delay and body. An endpoint can have several.</td></tr>
 <tr><th scope="row">Rule</th><td>When a response is used, such as “the <code>Authorization</code> header is missing”.</td></tr>
@@ -151,23 +151,23 @@ docker logs mocker</pre>
 <section id="first-mock">
 <h1>Your first mock</h1>
 <ol>
-<li>Create a project called <code>shop</code>.</li>
+<li>Create a project called <code>food</code>.</li>
 <li>Click <b>+</b> next to the filter to add an endpoint. Choose <code>GET</code> and enter <code>/users/{id}</code>. It already answers 200 with an empty object.</li>
 <li>Replace the response’s body and save:
 <pre>{"id": {{path.id}}, "name": "Ana"}</pre></li>
 <li>Call it:
-<pre>curl http://localhost:8080/shop/users/42</pre>
+<pre>curl http://localhost:8080/food/users/42</pre>
 <pre class="out" data-label="Answer">{"id": 42, "name": "Ana"}</pre></li>
 <li>Open <b>Request log</b>. Your call is there, with the response that answered it.</li>
 </ol>
-<p>Now set your app’s API address to <code>http://localhost:8080/shop</code>. The <b>URL</b> and <b>curl</b> buttons on an endpoint copy its address or a ready command.</p>
+<p>Now set your app’s API address to <code>http://localhost:8080/food</code>. The <b>URL</b> and <b>curl</b> buttons on an endpoint copy its address or a ready command.</p>
 </section>
 
 <section id="projects">
 <h1>Projects and endpoints</h1>
 <p class="why"><b>Why it’s useful:</b> one Mocker can stand in for all the services your app talks to, each under its own address.</p>
 <p>An endpoint answers at the address of Mocker, then the project’s name, then its path:</p>
-<pre class="out" data-label="Address">http://localhost:8080/shop/users/42
+<pre class="out" data-label="Address">http://localhost:8080/food/users/42
                       project  path</pre>
 <h2>Paths with changing parts</h2>
 <p>Put a name in braces for a part that can be anything. <code>/users/{id}</code> answers <code>/users/42</code> and <code>/users/ana</code>, but not <code>/users</code> or <code>/users/42/orders</code>.</p>
@@ -186,7 +186,7 @@ docker logs mocker</pre>
 <h1>Response rules</h1>
 <p class="why"><b>Why it’s useful:</b> real APIs answer differently depending on what you send. Rules let one endpoint play the success, the validation error and the expired login.</p>
 <p>An endpoint’s responses are checked from top to bottom, and <b>the first match is sent</b>. Put specific ones first and a response without conditions last, to catch everything else.</p>
-<img class="narrow" src="../editor.webp" width="1204" height="804" loading="lazy" alt="A response that answers 402 after 800 milliseconds when the body field card.number equals a certain number.">
+<img class="narrow" src="../editor.webp" width="1204" height="816" loading="lazy" alt="A response that answers 402 after 800 milliseconds when the body field cardNumber ends in 0002.">
 <h2>Example: an order that can fail</h2>
 <table>
 <thead><tr><th>Order</th><th>When</th><th>Answer</th></tr></thead>
@@ -289,7 +289,7 @@ docker logs mocker</pre>
 <ol>
 <li>Click <b>+</b> next to <b>WebSockets</b> in the sidebar and enter <code>/orders/{id}</code>.</li>
 <li>Open the browser’s console on the Mocker page and connect:
-<pre>const ws = new WebSocket("ws://localhost:8080/shop/orders/42")
+<pre>const ws = new WebSocket("ws://localhost:8080/food/orders/42")
 ws.onmessage = (e) =&gt; console.log(e.data)</pre></li>
 <li>Send something. A new endpoint sends every message back:
 <pre>ws.send("hello")</pre></li>
@@ -305,14 +305,16 @@ ws.onmessage = (e) =&gt; console.log(e.data)</pre></li>
 <tr><td>Refuse to connect</td><td>answers with an HTTP error, such as 401</td><td>an expired login</td></tr>
 </table>
 <p>Conditions on the query, headers and path look at how the app connected. Body fields look at the message it sent.</p>
-<img class="narrow" src="../socket.webp" width="1192" height="804" loading="lazy" alt="Four messages of one rule: accepted, preparing, on its way and delivered, each with a delay. The third is open for editing below the list.">
+<img class="narrow" src="../socket.webp" width="1192" height="950" loading="lazy" alt="The messages of one rule: an order is prepared, picked up, comes closer and is delivered, each after a delay. One is open for editing below the list.">
 <p>Each message can wait before it’s sent, and can use <a href="#placeholders">placeholders</a>: <code>{{body.type}}</code> is a field of the app’s message. Afterwards, the connection stays open, the messages repeat, or the connection closes with a code.</p>
 <div class="tip"><p><b>Test a lost connection.</b> Let a rule send two messages and close with code 1011. Does your app reconnect, and does it show what it missed?</p></div>
+<p>This is what an app makes of such messages:</p>
+<img class="narrow" src="../tracking.webp" width="1200" height="1160" loading="lazy" alt="A food delivery app that tracks an order. The courier Luca is 600 metres away.">
 <h2>Send now</h2>
 <p>Sends a message to every connected app, or to one of them, without changing a rule. Use it to try an idea, or to play the other person in a chat. It needs an app that is connected.</p>
 <h2>Connections</h2>
 <p>Shows who connected, both sides of each conversation, and why a message got no answer. <b>Add reply for this message</b> creates the missing rule.</p>
-<img class="narrow" src="../connection.webp" width="1120" height="1050" loading="lazy" alt="A conversation: the app sent track and got three status messages. Its next message matched no rule, with the reason for each rule and a button to add a reply.">
+<img class="narrow" src="../connection.webp" width="1120" height="992" loading="lazy" alt="A conversation: the app sent track and got the order’s status, seconds apart. Another message matched no rule, with the reasons and a button to add a reply.">
 <h2>If it doesn’t connect</h2>
 <table>
 <tr><th scope="row">From a web page</th><td>Turn on <a href="#cors">Allow browser calls from any origin</a>. It also applies to WebSockets.</td></tr>
@@ -409,23 +411,23 @@ ws.onmessage = (e) =&gt; console.log(e.data)</pre></li>
 <table>
 <thead><tr><th>If a project already exists</th><th>Result</th></tr></thead>
 <tr><td><code>existing=replace</code></td><td>its endpoints are deleted and replaced by the file’s</td></tr>
-<tr><td><code>existing=copy</code></td><td>the import is added as <code>shop-2</code></td></tr>
+<tr><td><code>existing=copy</code></td><td>the import is added as <code>food-2</code></td></tr>
 <tr><td>neither</td><td>nothing is imported, and you get a 409</td></tr>
 </table>
 <p>If anything in the file is wrong, nothing is imported.</p>
 <h2>WebSockets have their own file</h2>
 <p>These files have HTTP endpoints only, and importing one leaves your WebSocket endpoints alone. <b>Export WebSockets</b> is in the <b>…</b> menu next to WebSockets. Import the HTTP file first, because it creates the project.</p>
 <p>From a terminal, use the project’s number, which is in the address of its pages (<code>/p/1</code>):</p>
-<pre>curl -H "Authorization: Bearer $TOKEN" http://localhost:8080/_mocker/api/sockets/projects/1/export &gt; shop.websockets.json
+<pre>curl -H "Authorization: Bearer $TOKEN" http://localhost:8080/_mocker/api/sockets/projects/1/export &gt; food.websockets.json
 curl -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
-  --data-binary @shop.websockets.json http://localhost:8080/_mocker/api/sockets/projects/1/import</pre>
+  --data-binary @food.websockets.json http://localhost:8080/_mocker/api/sockets/projects/1/import</pre>
 <p>Endpoints with the same path are replaced, and the others stay.</p>
 <h2>Writing a file by hand</h2>
 <p>Whatever you leave out gets its default: status 200, JSON, no delay, any request.</p>
-<pre id="shop-file" data-label="shop.mocker.json">{
+<pre id="shop-file" data-label="food.mocker.json">{
   "mocker": 1,
   "projects": [{
-    "name": "shop",
+    "name": "food",
     "endpoints": [
       {
         "method": "GET",
@@ -468,12 +470,12 @@ curl -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
 <p>Keep the mocks in your repository and start a fresh Mocker for each run. <code>--no-login</code> means no account or token is needed:</p>
 <pre id="ci-script">mocker --no-login --addr 127.0.0.1:8080 --data "$(mktemp -d)" &amp;
 curl -fsS --retry 20 --retry-connrefused --retry-delay 1 -o /dev/null \
-  -H 'Content-Type: application/json' --data-binary @shop.mocker.json \
+  -H 'Content-Type: application/json' --data-binary @food.mocker.json \
   http://localhost:8080/_mocker/api/import
 
-API_URL=http://localhost:8080/shop npm test</pre>
+API_URL=http://localhost:8080/food npm test</pre>
 <p>Replace the last line with your own test command. If you have WebSocket mocks, load them before it. In a fresh Mocker, the first project is number 1:</p>
-<pre id="ci-sockets">curl -fsS -o /dev/null -H 'Content-Type: application/json' --data-binary @shop.websockets.json \
+<pre id="ci-sockets">curl -fsS -o /dev/null -H 'Content-Type: application/json' --data-binary @food.websockets.json \
   http://localhost:8080/_mocker/api/sockets/projects/1/import</pre>
 <ul>
 <li><b>Trigger a case with data, not edits.</b> Send the declined card number to get a 402. Tests can then run at the same time without disturbing each other.</li>
@@ -489,7 +491,7 @@ API_URL=http://localhost:8080/shop npm test</pre>
 <p>Other MCP clients can use the same address and header. Then ask in plain words:</p>
 <ul class="asks">
 <li>Import openapi.yaml into Mocker and point the app at it.</li>
-<li>Make POST /shop/orders answer 402 when the card number ends in 0002.</li>
+<li>Make POST /food/orders answer 402 when the card number ends in 0002.</li>
 <li>The checkout page fails. Look at the request log and tell me why.</li>
 </ul>
 <table>
