@@ -1,0 +1,60 @@
+{
+  "mockerSockets": 1,
+  "endpoints": [
+    {
+      "path": "/updates",
+      "rules": [
+        {
+          "name": "Login expired",
+          "on": "refuse",
+          "status": 401,
+          "conditions": [
+            {
+              "source": "query",
+              "name": "token",
+              "op": "equals",
+              "value": "expired"
+            }
+          ]
+        },
+        {
+          "name": "After a reconnect",
+          "on": "connect",
+          "conditions": [
+            {
+              "source": "query",
+              "name": "resume",
+              "op": "present"
+            }
+          ],
+          "messages": [
+            {
+              "body": "{\"type\": \"update\", \"n\": 3}",
+              "delayMs": 500
+            },
+            {
+              "body": "{\"type\": \"update\", \"n\": 4}",
+              "delayMs": 1000
+            }
+          ]
+        },
+        {
+          "name": "Breaks off",
+          "on": "connect",
+          "messages": [
+            {
+              "body": "{\"type\": \"update\", \"n\": 1}",
+              "delayMs": 500
+            },
+            {
+              "body": "{\"type\": \"update\", \"n\": 2}",
+              "delayMs": 1000
+            }
+          ],
+          "closeCode": 1011,
+          "closeReason": "server restarts"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+<h1>Start from a real service</h1>
+<p class="why"><b>Why it’s useful:</b> you get real messages with real timing, instead of typing them.</p>
+<p>Choose <b>Import WebSockets…</b> in the <b>…</b> menu next to WebSockets. You see what the file would become and pick what to keep.</p>
+<table>
+<thead><tr><th></th><th>Recording</th><th>AsyncAPI 2.x or 3.x</th></tr></thead>
+<tr><td>Comes from</td><td>Chrome or Edge, from any site that uses WebSockets</td><td>the service’s docs, or your backend team</td></tr>
+<tr><td>Has</td><td>real messages and delays</td><td>every documented message</td></tr>
+<tr><td>Lacks</td><td>whatever didn’t happen meanwhile</td><td>when the server sends something by itself</td></tr>
+</table>
+<h2>Make a recording</h2>
+<ol>
+<li>Open DevTools, then <b>Network</b>.</li>
+<li>Load the page while DevTools is open, and wait until some messages came in.</li>
+<li>Click the download button (<b>Export HAR</b>), and import that file.</li>
+</ol>
+<p>Firefox leaves the messages out of its files, so record in Chrome or Edge. The mock works for every browser. Up to 1,000 messages are kept for each question of the app, and fewer if the recording is very large (over 6 MB of messages).</p>
+<div class="tip"><p><b>Look before you share.</b> Recorded messages can contain tokens and private data. Mocker leaves out query strings, headers and cookies, but not what is in the messages.</p></div>
+<h2>With an AsyncAPI file</h2>
+<p>Requests with a documented reply become rules. Of the messages the server sends by itself, you choose which ones are sent when an app connects. Compare the result with the real service: documents are often incomplete.</p>

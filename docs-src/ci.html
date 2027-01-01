@@ -1,0 +1,16 @@
+<h1>Automated tests and CI</h1>
+<p class="why"><b>Why it’s useful:</b> tests run fast, offline and with the same answers every time, including the failures.</p>
+<p>Keep the mocks in your repository and start a fresh Mocker for each run. <code>--no-login</code> means no account or token is needed:</p>
+<pre id="ci-script">mocker --no-login --addr 127.0.0.1:8080 --data "$(mktemp -d)" &amp;
+curl -fsS --retry 20 --retry-connrefused --retry-delay 1 -o /dev/null \
+  -H 'Content-Type: application/json' --data-binary @food.mocker.json \
+  http://localhost:8080/_mocker/api/import
+
+API_URL=http://localhost:8080/food npm test</pre>
+<p>Replace the last line with your own test command. If you have WebSocket mocks, load them before it. In a fresh Mocker, the first project is number 1:</p>
+<pre id="ci-sockets">curl -fsS -o /dev/null -H 'Content-Type: application/json' --data-binary @food.websockets.json \
+  http://localhost:8080/_mocker/api/sockets/projects/1/import</pre>
+<ul>
+<li><b>Trigger a case with data, not edits.</b> Send the declined card number to get a 402. Tests can then run at the same time without disturbing each other.</li>
+<li><b>Catch missing mocks.</b> Make your tests fail on any answer with an <code>X-Mocker-Error</code> header.</li>
+</ul>

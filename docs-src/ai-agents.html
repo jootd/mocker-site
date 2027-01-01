@@ -1,0 +1,33 @@
+<h1>AI agents</h1>
+<p class="why"><b>Why it’s useful:</b> an agent that writes code against an API can also set up that API, run the code, and see what went wrong.</p>
+<p>Choose <b>Connect an AI agent</b> in the project menu. It creates a token and fills it into this command for Claude Code:</p>
+<pre>claude mcp add --transport http mocker http://localhost:8080/_mocker/mcp --header "Authorization: Bearer $TOKEN"</pre>
+<p>Other MCP clients can use the same address and header. Then ask in plain words:</p>
+<ul class="asks">
+<li>Import openapi.yaml into Mocker and point the app at it.</li>
+<li>Make POST /food/orders answer 402 when the card number ends in 0002.</li>
+<li>The checkout page fails. Look at the request log and tell me why.</li>
+</ul>
+<table>
+<thead><tr><th>Tool</th><th>What the agent can do</th></tr></thead>
+<tr><td><code>list_mocks</code>, <code>get_endpoint</code></td><td>look at projects, endpoints and responses</td></tr>
+<tr><td><code>put_endpoint</code>, <code>put_response</code></td><td>create or change them</td></tr>
+<tr><td><code>delete_endpoint</code>, <code>delete_response</code></td><td>delete them</td></tr>
+<tr><td><code>set_project</code></td><td>create a project or switch CORS</td></tr>
+<tr><td><code>import_mocks</code></td><td>import an OpenAPI or Mocker file</td></tr>
+<tr><td><code>list_requests</code>, <code>get_request</code></td><td>read the log and why a call failed</td></tr>
+<tr><td><code>clear_requests</code></td><td>empty a project’s log</td></tr>
+</table>
+<h2>WebSocket tools</h2>
+<p>These are a second server with the same token:</p>
+<pre>claude mcp add --transport http mocker-websockets http://localhost:8080/_mocker/mcp/sockets --header "Authorization: Bearer $TOKEN"</pre>
+<table>
+<thead><tr><th>Tool</th><th>What the agent can do</th></tr></thead>
+<tr><td><code>list_websockets</code></td><td>look at endpoints and their rules</td></tr>
+<tr><td><code>put_websocket</code></td><td>create an endpoint, or replace all its rules</td></tr>
+<tr><td><code>delete_websocket</code></td><td>delete one</td></tr>
+<tr><td><code>import_websockets</code></td><td>import an AsyncAPI file, a recording or a Mocker file</td></tr>
+<tr><td><code>send_message</code></td><td>send something to connected apps</td></tr>
+<tr><td><code>list_connections</code>, <code>get_connection</code></td><td>read conversations and why a message got no answer</td></tr>
+</table>
+<p>An agent can change and delete every project, as you can, and there’s no undo. Export anything you want to keep. You can revoke its token under <b>Your account</b>.</p>

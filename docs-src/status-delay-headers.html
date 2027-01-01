@@ -1,0 +1,11 @@
+<h1>Status, delay and headers</h1>
+<p class="why"><b>Why it’s useful:</b> you can see how your app behaves on a bad day: errors, slow networks, rate limits.</p>
+<table>
+<thead><tr><th>Setting</th><th>What it does</th><th>Try it for</th></tr></thead>
+<tr><td>Status</td><td>Any code from 200 to 599</td><td>404 pages, 500 errors, a 429 rate limit</td></tr>
+<tr><td>Delay</td><td>Waits up to 60,000 ms before answering</td><td>loading spinners, timeouts, double clicks</td></tr>
+<tr><td>Headers</td><td>Any header, with placeholders if you like</td><td><code>Retry-After</code>, <code>Location</code>, <code>Set-Cookie</code></td></tr>
+<tr><td>Content type</td><td>JSON by default, or any other</td><td>XML, HTML, CSV, plain text</td></tr>
+<tr><td>Body</td><td>Any text. JSON is checked before saving</td><td>empty lists, very long names, missing fields</td></tr>
+</table>
+<div class="tip"><p><b>Test your timeout.</b> If your app gives up after 5 seconds, set the delay to 6,000 and check what the user sees.</p></div>

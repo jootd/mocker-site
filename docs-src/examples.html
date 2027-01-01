@@ -1,0 +1,64 @@
+<h1>Ready-made examples</h1>
+<p class="lead">Mocks for the cases most apps have to handle. Import one, point your app at it, and change it to fit.</p>
+<h2>How to use them</h2>
+<ul>
+<li><b>HTTP examples:</b> choose <b>Import…</b> in the project menu. Each becomes a project of its own, with <a href="cors.html">CORS</a> turned on.</li>
+<li><b>WebSocket examples:</b> open any project and choose <b>Import WebSockets…</b> in the <b>…</b> menu next to WebSockets. Below, the project is called <code>food</code>.</li>
+</ul>
+<p>To try a WebSocket, paste its code into the browser’s console on the Mocker page.</p>
+
+<h2>Login</h2>
+<p>The password <code>secret</code> gets a token, and any other a 401. <code>/me</code> only answers with that token, so you can also test a login that ran out.</p>
+{{example login}}
+<pre>curl http://localhost:8080/login/login -d '{"email": "ana@example.com", "password": "secret"}' -H 'Content-Type: application/json'
+curl http://localhost:8080/login/me -H 'Authorization: Bearer demo-token'
+curl http://localhost:8080/login/me</pre>
+
+<h2>A payment that can fail</h2>
+<p>The end of the card number decides: <code>0002</code> is declined, <code>0069</code> has expired, and with <code>0119</code> the provider is down. Everything else is paid, after a realistic pause.</p>
+{{example payment}}
+<pre>curl http://localhost:8080/payment/payments -d '{"cardNumber": "4000000000000002", "amount": 1149}' -H 'Content-Type: application/json'
+curl http://localhost:8080/payment/payments -d '{"cardNumber": "4242424242424242", "amount": 1149}' -H 'Content-Type: application/json'</pre>
+
+<h2>A form with validation errors</h2>
+<p>A JSON Schema accepts people with an email address who are 18 or older. Everyone else gets a 422 with a message for each field. It always names both fields, because a mock can’t tell which one was wrong.</p>
+{{example validation}}
+<pre>curl http://localhost:8080/validation/users -d '{"email": "ana@example.com", "age": 30}' -H 'Content-Type: application/json'
+curl http://localhost:8080/validation/users -d '{"email": "ana", "age": 30}' -H 'Content-Type: application/json'</pre>
+
+<h2>A list with pages</h2>
+<p>Two pages, and an empty result for any search. Good for “load more” buttons and the “nothing found” screen.</p>
+{{example pages}}
+<pre>curl http://localhost:8080/pages/products
+curl 'http://localhost:8080/pages/products?page=2'
+curl 'http://localhost:8080/pages/products?q=tent'</pre>
+
+<h2>A bad day</h2>
+<p>A reply that takes 10 seconds, a rate limit, a server error that isn’t JSON, and JSON that breaks off in the middle. Call each one from your app and see what the user gets.</p>
+{{example bad-day}}
+<pre>curl -i http://localhost:8080/bad-day/busy
+curl -i http://localhost:8080/bad-day/broken
+curl -i http://localhost:8080/bad-day/garbled
+curl -i http://localhost:8080/bad-day/slow</pre>
+
+<h2>Live prices</h2>
+<p>A WebSocket that sends a new price every second after <code>subscribe</code>, until the app says <code>unsubscribe</code>.</p>
+{{example live-prices}}
+<pre>const ws = new WebSocket("ws://localhost:8080/food/prices")
+ws.onmessage = (e) =&gt; console.log(e.data)
+ws.onopen = () =&gt; ws.send('{"type": "subscribe", "symbol": "ACME"}')</pre>
+
+<h2>A support chat</h2>
+<p>Greets, shows that someone is typing, then answers. Delete the last rule and answer yourself with <b>Send now</b>.</p>
+{{example chat}}
+<pre>const ws = new WebSocket("ws://localhost:8080/food/chat")
+ws.onmessage = (e) =&gt; console.log(e.data)
+ws.onopen = () =&gt; ws.send('{"type": "message", "text": "I want a refund"}')</pre>
+
+<h2>A lost connection</h2>
+<p>Sends two updates and breaks off with code 1011. If the app comes back with <code>?resume=1</code>, it gets the two it missed. With <code>?token=expired</code> it isn’t let in.</p>
+{{example lost-connection}}
+<pre>const ws = new WebSocket("ws://localhost:8080/food/updates")
+ws.onmessage = (e) =&gt; console.log(e.data)
+ws.onclose = (e) =&gt; console.log("closed", e.code, e.reason)</pre>
+<p>Want to see them work together? The <a href="tutorial.html">tutorial</a> builds the backend of a whole app.</p>

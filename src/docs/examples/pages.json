@@ -1,0 +1,44 @@
+{
+  "mocker": 1,
+  "projects": [
+    {
+      "name": "pages",
+      "cors": true,
+      "endpoints": [
+        {
+          "method": "GET",
+          "path": "/products",
+          "responses": [
+            {
+              "name": "Nothing found",
+              "conditions": [
+                {
+                  "source": "query",
+                  "name": "q",
+                  "op": "present"
+                }
+              ],
+              "body": "{\"items\": [], \"page\": 1, \"pages\": 0}"
+            },
+            {
+              "name": "Page 2, the last",
+              "conditions": [
+                {
+                  "source": "query",
+                  "name": "page",
+                  "op": "equals",
+                  "value": "2"
+                }
+              ],
+              "body": "{\"items\": [{\"id\": 4, \"name\": \"Product 4\"}, {\"id\": 5, \"name\": \"Product 5\"}], \"page\": 2, \"pages\": 2}"
+            },
+            {
+              "name": "Page 1",
+              "body": "{\"items\": [{\"id\": 1, \"name\": \"Product 1\"}, {\"id\": 2, \"name\": \"Product 2\"}, {\"id\": 3, \"name\": \"Product 3\"}], \"page\": 1, \"pages\": 2}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

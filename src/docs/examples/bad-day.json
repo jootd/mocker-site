@@ -1,0 +1,66 @@
+{
+  "mocker": 1,
+  "projects": [
+    {
+      "name": "bad-day",
+      "cors": true,
+      "endpoints": [
+        {
+          "method": "GET",
+          "path": "/slow",
+          "responses": [
+            {
+              "name": "After 10 seconds",
+              "delayMs": 10000,
+              "body": "{\"ok\": true}"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/busy",
+          "responses": [
+            {
+              "name": "Too many requests",
+              "status": 429,
+              "headers": [
+                {
+                  "name": "Retry-After",
+                  "value": "5"
+                },
+                {
+                  "name": "Access-Control-Expose-Headers",
+                  "value": "Retry-After"
+                }
+              ],
+              "body": "{\"message\": \"Slow down.\"}"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/broken",
+          "responses": [
+            {
+              "name": "Server error",
+              "status": 500,
+              "contentType": "text/html",
+              "body": "<h1>Internal Server Error</h1>"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/garbled",
+          "responses": [
+            {
+              "name": "JSON that breaks off",
+              "contentType": "text/plain",
+              "body": "{\"items\": [1, 2,"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

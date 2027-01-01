@@ -1,0 +1,94 @@
+<h1>Tutorial: a whole app without a backend</h1>
+<p class="lead">Basil is a food delivery app. Its screens are finished, but its backend doesn’t exist. You’ll build it out of mocks, until you can order a pizza and follow it to your door.</p>
+<img class="narrow" src="../tracking.webp" width="1200" height="1160" alt="Basil, tracking an order. The courier Luca is 600 metres away.">
+<p>On the way you’ll use most of what Mocker does. You need <a href="install.html">Mocker</a>, git and <a href="https://nodejs.org">Node</a> 22.12 or newer.</p>
+
+<h2><span class="step">1</span>Start the app</h2>
+<pre>git clone https://github.com/jootd/mocker-food-app
+cd mocker-food-app
+npm install
+npm run dev</pre>
+<p>Start Mocker in another terminal with <code>mocker</code>. Then open both next to each other: the app at <code>http://localhost:5173</code> and Mocker at <code>http://localhost:8080</code>.</p>
+<p>The app calls <code>http://localhost:8080/food</code>. That address is in its <code>.env</code> file, and it’s the only thing the app knows about Mocker. Logging in fails, because nothing answers there yet.</p>
+
+<h2><span class="step">2</span>Import what the backend team wrote</h2>
+<p>There is a plan for the backend: an OpenAPI file with four endpoints. In Mocker, import <code>specs/openapi.yaml</code> from the app’s folder. On a fresh Mocker, click <b>Import an OpenAPI file</b>; otherwise choose <b>Import…</b> in the project menu.</p>
+<p>You get a project called <code>food</code>. The app runs on another address than Mocker, so the browser still blocks its calls. Open <b>Project settings</b> in the project menu, turn on <b>Allow browser calls from any origin</b> and save.</p>
+<p>Now log in to the app with any email and password. You see one restaurant, and its menu. Both come from the examples in the file.</p>
+
+<h2><span class="step">3</span>Make the login fail</h2>
+<p>A login that always works doesn’t test much. Open <b>POST /login</b> and click the response with the status 401. It’s there because the file describes it, but its condition waits for a special header.</p>
+<p>Change the condition to: <b>Body field</b>, <code>password</code>, <b>equals</b>, <code>wrong</code>. Save. Log out of the app, and log in with the password <code>wrong</code>: the app shows the error. Any other password still works.</p>
+
+<h2><span class="step">4</span>Find out what’s missing</h2>
+<p>Click <b>Orders</b> in the app. Something went wrong, but what? Open the <b>Request log</b> in Mocker. The call is there: <code>GET /food/orders</code>, and no endpoint answers it.</p>
+<p>Click <b>Mock /orders</b>, replace the body and save:</p>
+<pre id="t-orders">[
+  {
+    "id": "ORD-2041",
+    "restaurant": "Sakura",
+    "total": 1589,
+    "placedAt": "2026-12-18T19:12:00Z",
+    "status": "delivered",
+    "items": [{ "dishId": "salmon", "name": "Salmon nigiri", "price": 1290, "quantity": 1 }]
+  }
+]</pre>
+<p>In the app, go back to the start and click <b>Orders</b> again. Your first order is there.</p>
+<video controls muted playsinline preload="none" poster="../clip-log.webp" width="1280" height="720" aria-label="Video without sound. The app’s orders page shows an error. In Mocker’s request log, the call is mocked with one click and gets a body. Back in the app, an order appears."><source src="../clip-log.mp4" type="video/mp4"></video>
+<div class="tip"><p><b>This works for any app.</b> Click around, look at <b>Unanswered</b> in the log, and mock what’s missing.</p></div>
+
+<h2><span class="step">5</span>Take an order</h2>
+<p>Put a pizza into the basket, go to the checkout and fill in the form. Use <code>4242 4242 4242 4242</code> as the card. Paying fails: <code>POST /orders</code> is missing too.</p>
+<p>Mock it from the log as before. This call had a body, so you get two responses: <b>From request log</b> answers exactly this order, and <b>Default</b> all others. Every order should get the same kind of answer, so delete the first one.</p>
+<p>In <b>Default</b>, set the status to <b>201</b>, the delay to <b>800</b>, and use this body:</p>
+<pre id="t-order">{
+  "id": "ORD-{{randomInt 3000 9999}}",
+  "restaurant": {{body.restaurant}},
+  "items": {{body.items}},
+  "total": {{body.total}},
+  "placedAt": "{{now}}",
+  "status": "accepted"
+}</pre>
+<p>The <a href="placeholders.html">placeholders</a> repeat what the app sent, so the answer fits every order. Pay again, and you get a confirmation with what you ordered.</p>
+
+<h2><span class="step">6</span>Decline a card</h2>
+<p>Open <b>POST /orders</b> in Mocker and click <b>Add</b> next to Responses. Call it <code>Card declined</code> and fill in:</p>
+<table>
+<tr><th scope="row">Add condition</th><td><b>Body field</b>, <code>cardNumber</code>, <b>matches regex</b>, <code>0002$</code></td></tr>
+<tr><th scope="row">Whole body</th><td><b>Any body</b>, because the condition is enough</td></tr>
+<tr><th scope="row">Status</th><td>402</td></tr>
+<tr><th scope="row">Body</th><td>see below</td></tr>
+</table>
+<pre id="t-declined">{
+  "message": "Your bank declined the card.",
+  "fields": { "cardNumber": "Try another card." }
+}</pre>
+<p>Save. The new response is above <b>Default</b>, so it’s checked first. Order again with the card <code>4000 0000 0000 0002</code>. The app shows the error at the right field. Nothing was switched on or off in Mocker: <b>the card number decides</b>, so both cases work at any time.</p>
+
+<h2><span class="step">7</span>Bring the order to life</h2>
+<p>The order page says that live updates aren’t available. They come over a <a href="websockets.html">WebSocket</a>, and there’s a file for that as well. Click <b>…</b> next to WebSockets, then <b>Import WebSockets…</b>, and choose <code>specs/asyncapi.yaml</code>. Leave everything as it is and import it.</p>
+<p>The app can now connect, and the order is accepted. To make it move, open <b>WS /orders/{id}/live</b>, add a rule called <code>Track</code> with the condition <b>Body field</b>, <code>type</code>, <b>equals</b>, <code>track</code>, and give it these messages:</p>
+<table id="t-track">
+<thead><tr><th>Send after</th><th>Message</th></tr></thead>
+<tr><td>3000 ms</td><td><code>{"type": "status", "status": "preparing"}</code></td></tr>
+<tr><td>4000 ms</td><td><code>{"type": "status", "status": "picked_up"}</code></td></tr>
+<tr><td>2000 ms</td><td><code>{"type": "courier", "name": "Luca", "metres": 600}</code></td></tr>
+<tr><td>3000 ms</td><td><code>{"type": "status", "status": "delivered"}</code></td></tr>
+</table>
+<p>Under <b>Then</b>, choose <b>Close the connection</b>, and save. Order a pizza and watch it arrive in 12 seconds.</p>
+
+<h2><span class="step">8</span>Play the restaurant yourself</h2>
+<p>What does the app do when the restaurant cancels? Order once more. While the pizza is in the kitchen, click <b>Send now</b> in Mocker and send:</p>
+<pre id="t-cancel">{"type": "status", "status": "cancelled"}</pre>
+<video controls muted playsinline preload="none" poster="../clip-send.webp" width="1280" height="720" aria-label="Video without sound. The app tracks an order that is in the kitchen. In Mocker, someone clicks Send now and sends the status cancelled. The app shows at once that the order is cancelled."><source src="../clip-send.mp4" type="video/mp4"></video>
+<p>The <b>Connections</b> tab shows the whole conversation, including your message.</p>
+
+<h2>What you’ve built</h2>
+<p>Login, menus, orders, a declined card and live tracking, without a line of backend code. When the real backend is ready, change the address in <code>.env</code>. The mocks stay useful for tests.</p>
+<h2>Where to go next</h2>
+<ul>
+<li><b>See the finished version.</b> Stop the app and run <code>npm start</code>. It starts a second Mocker with all the mocks: more restaurants, coupons, a broken connection and a support chat. The app’s README lists what to try.</li>
+<li><b>Keep your mocks in git.</b> See <a href="export.html">Export and git</a>.</li>
+<li><b>Test the app against them.</b> Look into the app’s <code>tests</code> folder, and at <a href="ci.html">Automated tests and CI</a>.</li>
+<li><b>Take one case for your own app</b> from the <a href="examples.html">ready-made examples</a>.</li>
+</ul>

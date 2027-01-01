@@ -1,0 +1,40 @@
+<h1>Response rules</h1>
+<p class="why"><b>Why it’s useful:</b> real APIs answer differently depending on what you send. Rules let one endpoint play the success, the validation error and the expired login.</p>
+<p>An endpoint’s responses are checked from top to bottom, and <b>the first match is sent</b>. Put specific ones first and a response without conditions last, to catch everything else.</p>
+<img class="narrow" src="../editor.webp" width="1204" height="816" loading="lazy" alt="A response that answers 402 after 800 milliseconds when the body field cardNumber ends in 0002.">
+<h2>Example: an order that can fail</h2>
+<table>
+<thead><tr><th>Order</th><th>When</th><th>Answer</th></tr></thead>
+<tr><td>1</td><td>Header <code>Authorization</code> is absent</td><td>401 Not logged in</td></tr>
+<tr><td>2</td><td>Body field <code>card.number</code> equals <code>4000000000000002</code></td><td>402 Card declined</td></tr>
+<tr><td>3</td><td>Any request</td><td>201 Order placed</td></tr>
+</table>
+<p>Your app now reaches all three by changing what it sends. Nobody has to edit the mock between tests.</p>
+<h2>Conditions</h2>
+<p>A condition looks at one value. If a response has several, <b>all</b> of them must hold.</p>
+<table>
+<thead><tr><th>Looks at</th><th>Example name</th></tr></thead>
+<tr><td>Query parameter</td><td><code>page</code> in <code>?page=2</code></td></tr>
+<tr><td>Header</td><td><code>Authorization</code></td></tr>
+<tr><td>Path value</td><td><code>id</code> from <code>/users/{id}</code></td></tr>
+<tr><td>Body field</td><td><code>currency</code>, <code>user.email</code>, <code>items.0.sku</code>, from JSON or a form</td></tr>
+</table>
+<table>
+<thead><tr><th>Test</th><th>Holds when</th></tr></thead>
+<tr><td>equals</td><td>the value is the same</td></tr>
+<tr><td>contains</td><td>the value has this text in it</td></tr>
+<tr><td>regex</td><td>the pattern is found anywhere. Add <code>^</code> and <code>$</code> to match the whole value. Uses <a href="https://pkg.go.dev/regexp/syntax">Go syntax</a></td></tr>
+<tr><td>present</td><td>it was sent</td></tr>
+<tr><td>absent</td><td>it wasn’t sent</td></tr>
+</table>
+<p>Values are compared as text, so <code>25</code> matches both <code>25</code> and <code>"25"</code>. If a header, query parameter or list has several values, one match is enough.</p>
+<h2>Whole body</h2>
+<p>A response can also have one rule for the body as a whole.</p>
+<table>
+<thead><tr><th>Rule</th><th>Matches when</th><th>Good for</th></tr></thead>
+<tr><td>Any body</td><td>always</td><td>most mocks</td></tr>
+<tr><td>Contains</td><td>the JSON has at least these fields. List items can be anywhere in the list</td><td>checking the part you care about</td></tr>
+<tr><td>Exact</td><td>the body is equal. In JSON, the order of keys doesn’t matter</td><td>one specific request</td></tr>
+<tr><td>JSON Schema</td><td>the JSON is valid for your schema. Only references inside the schema work</td><td>required fields and types</td></tr>
+</table>
+<div class="tip"><p><b>Turn Mocker into a validator.</b> Put a success with a JSON Schema first, and a 400 without conditions second. Badly formed requests now fail, as they would for real.</p></div>

@@ -1,0 +1,52 @@
+{
+  "mockerSockets": 1,
+  "endpoints": [
+    {
+      "path": "/chat",
+      "rules": [
+        {
+          "name": "Greeting",
+          "on": "connect",
+          "messages": [
+            {
+              "body": "{\"type\": \"message\", \"from\": \"Mia\", \"text\": \"Hi! How can I help?\"}",
+              "delayMs": 500
+            }
+          ]
+        },
+        {
+          "name": "Refund",
+          "conditions": [
+            {
+              "source": "body",
+              "name": "text",
+              "op": "regex",
+              "value": "(?i)refund"
+            }
+          ],
+          "messages": [
+            {
+              "body": "{\"type\": \"typing\"}"
+            },
+            {
+              "body": "{\"type\": \"message\", \"from\": \"Mia\", \"text\": \"Done. The money is on its way.\"}",
+              "delayMs": 1500
+            }
+          ]
+        },
+        {
+          "name": "Anything else",
+          "messages": [
+            {
+              "body": "{\"type\": \"typing\"}"
+            },
+            {
+              "body": "{\"type\": \"message\", \"from\": \"Mia\", \"text\": \"Let me check that: {{body.text}}\"}",
+              "delayMs": 1500
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

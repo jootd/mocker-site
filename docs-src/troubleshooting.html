@@ -1,0 +1,18 @@
+<h1>When a call fails</h1>
+<p>If no mock answers, Mocker sends a 404 with an <code>X-Mocker-Error</code> header and a message in the body. A 404 that you mocked yourself doesn’t have that header, so you can tell them apart.</p>
+<table>
+<thead><tr><th>X-Mocker-Error</th><th>Meaning</th><th>What to do</th></tr></thead>
+<tr><td><code>project_not_found</code></td><td>The first part of the address isn’t a project</td><td>Check the name. Upper and lower case matter</td></tr>
+<tr><td><code>endpoint_not_found</code></td><td>The project has no such path, or only for another method</td><td>Create it from the log, or fix the address in your app</td></tr>
+<tr><td><code>no_response_matched</code></td><td>The endpoint exists, but every rule said no</td><td>See the reasons in the log, or add a response without conditions at the end</td></tr>
+<tr><td><code>body_too_large</code></td><td>The request was over 32 MB (status 413)</td><td>Send less</td></tr>
+<tr><td><code>unreadable_body</code></td><td>The request broke off before its body was complete (status 400)</td><td>Check the connection, or a wrong <code>Content-Length</code></td></tr>
+</table>
+<h2>Other common problems</h2>
+<table>
+<tr><th scope="row">The log is empty</th><td>The app isn’t calling Mocker. Check its API address. From a phone or another container, <code>localhost</code> means that device, not your computer.</td></tr>
+<tr><th scope="row">The wrong response is sent</th><td>A response higher in the list matched first. Move the specific one up.</td></tr>
+<tr><th scope="row">The browser reports a CORS error</th><td>Turn on <a href="cors.html">CORS</a> for the project.</td></tr>
+<tr><th scope="row">A WebSocket doesn’t connect</th><td>See <a href="websockets.html">WebSockets</a>.</td></tr>
+<tr><th scope="row">Another computer can’t connect</th><td>By default only your own computer can. Start with <code>--addr :8080</code>.</td></tr>
+</table>

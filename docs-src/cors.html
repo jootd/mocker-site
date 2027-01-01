@@ -1,0 +1,5 @@
+<h1>Browser apps and CORS</h1>
+<p class="why"><b>Why it’s useful:</b> browsers block a web app from calling an API on another address unless that API allows it. One switch allows it.</p>
+<p>If your app runs on <code>localhost:3000</code> and Mocker on <code>localhost:8080</code>, open the project’s settings and turn on <b>Allow browser calls from any origin</b>. Mocker then adds the needed headers, also to its own errors, and answers the browser’s advance check (the “preflight”).</p>
+<p>To test your own CORS setup, add <code>Access-Control-*</code> headers to a response or create an <code>OPTIONS</code> endpoint. Yours are used instead.</p>
+<p>Mobile apps, servers and curl don’t need this.</p>
