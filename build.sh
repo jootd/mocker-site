@@ -5,11 +5,13 @@ cd "$(dirname "$0")"
 rm -rf dist
 cp -R src dist
 touch dist/.nojekyll
+node build-docs.mjs
 # A new address for changed files, so browsers don't keep old ones.
 for path in style.css page.js docs/docs.css docs/docs.js; do
 	f=$(basename "$path")
-	page=dist/$(dirname "$path")/index.html
 	sum=$(cksum <"src/$path" | cut -d' ' -f1)
-	sed "s/\"$f\"/\"$f?v=$sum\"/" "$page" >dist/new && mv dist/new "$page"
+	for page in "dist/$(dirname "$path")"/*.html; do
+		sed "s/\"$f\"/\"$f?v=$sum\"/" "$page" >dist/new && mv dist/new "$page"
+	done
 done
 du -sh dist

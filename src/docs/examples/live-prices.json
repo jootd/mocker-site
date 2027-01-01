@@ -1,0 +1,45 @@
+{
+  "mockerSockets": 1,
+  "endpoints": [
+    {
+      "path": "/prices",
+      "rules": [
+        {
+          "name": "Stop",
+          "conditions": [
+            {
+              "source": "body",
+              "name": "type",
+              "op": "equals",
+              "value": "unsubscribe"
+            }
+          ],
+          "messages": [
+            {
+              "body": "{\"type\": \"unsubscribed\"}"
+            }
+          ],
+          "closeCode": 1000,
+          "closeReason": "bye"
+        },
+        {
+          "name": "Prices, every second",
+          "conditions": [
+            {
+              "source": "body",
+              "name": "type",
+              "op": "equals",
+              "value": "subscribe"
+            }
+          ],
+          "messages": [
+            {
+              "body": "{\"type\": \"price\", \"symbol\": {{body.symbol}}, \"price\": {{randomInt 90 110}}, \"time\": \"{{now}}\"}"
+            }
+          ],
+          "repeatMs": 1000
+        }
+      ]
+    }
+  ]
+}

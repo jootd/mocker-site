@@ -1,0 +1,13 @@
+<h1>Accounts and tokens</h1>
+<p class="why"><b>Why it’s useful:</b> only your team can change the mocks, and scripts get access you can take away again.</p>
+<p>The first account is the admin. To add someone, open <b>People</b> in the project menu and send them an invite link. It works once, for 7 days, and needs no email server.</p>
+<table>
+<tr><th scope="row">Members</th><td>see and edit all projects</td></tr>
+<tr><th scope="row">Admins</th><td>also invite and remove people, and create links for a new password</td></tr>
+<tr><th scope="row">Access tokens</th><td>for scripts and agents. Create them under <b>Your account</b>, and send them as <code>Authorization: Bearer mocker_…</code>. They stop working when you revoke them or the person is removed</td></tr>
+</table>
+<p>If someone changed a response while you were editing it, Mocker asks before anything is overwritten.</p>
+<h2>Forgot the password?</h2>
+<pre>mocker reset-password NAME
+docker compose exec mocker mocker reset-password NAME   # with Docker</pre>
+<p>This prints a link for choosing a new one. If you start Mocker with <code>--data</code>, use the same folder here.</p>

@@ -1,0 +1,13 @@
+<h1>Install</h1>
+<h2>macOS and Linux</h2>
+<pre>curl -fsSL https://raw.githubusercontent.com/jootd/mocker/main/install.sh | sh
+mocker</pre>
+<p>If your shell can’t find <code>mocker</code>, use the full path the installer prints, normally <code>~/.local/bin/mocker</code>.</p>
+<h2>Windows</h2>
+<p>Download the <a href="https://github.com/jootd/mocker/releases/latest/download/mocker_windows_amd64.zip">zip</a>, unpack it and run <code>mocker.exe</code>. The program isn’t signed, so Windows may ask before running it.</p>
+<h2>Docker</h2>
+<pre>docker run -d --name mocker -p 127.0.0.1:8080:8080 -v mocker:/app/data ghcr.io/jootd/mocker
+docker logs mocker</pre>
+<h2>First start</h2>
+<p>Mocker prints a link. Open it to create your account. From then on, open <code>http://localhost:8080</code>.</p>
+<p>It runs until you press Ctrl+C, and your mocks are still there next time. If port 8080 is taken, run <code>mocker --addr 127.0.0.1:9000</code>. To update, run the install command again and restart.</p>

@@ -1,0 +1,61 @@
+<h1>Export and git</h1>
+<p class="why"><b>Why it’s useful:</b> mocks can live next to your code. Changes get reviewed, and everyone starts from the same set.</p>
+<p>Export one project from its menu, or everything at once:</p>
+<pre>curl -H "Authorization: Bearer $TOKEN" http://localhost:8080/_mocker/api/export &gt; mocks.mocker.json</pre>
+<p>The file has no ids or dates, so git shows only what you really changed. Load it back with:</p>
+<pre>curl -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
+  --data-binary @mocks.mocker.json 'http://localhost:8080/_mocker/api/import?existing=replace'</pre>
+<table>
+<thead><tr><th>If a project already exists</th><th>Result</th></tr></thead>
+<tr><td><code>existing=replace</code></td><td>its endpoints are deleted and replaced by the file’s</td></tr>
+<tr><td><code>existing=copy</code></td><td>the import is added as <code>food-2</code></td></tr>
+<tr><td>neither</td><td>nothing is imported, and you get a 409</td></tr>
+</table>
+<p>If anything in the file is wrong, nothing is imported.</p>
+<h2>WebSockets have their own file</h2>
+<p>These files have HTTP endpoints only, and importing one leaves your WebSocket endpoints alone. <b>Export WebSockets</b> is in the <b>…</b> menu next to WebSockets. Import the HTTP file first, because it creates the project.</p>
+<p>From a terminal, use the project’s number, which is in the address of its pages (<code>/p/1</code>):</p>
+<pre>curl -H "Authorization: Bearer $TOKEN" http://localhost:8080/_mocker/api/sockets/projects/1/export &gt; food.websockets.json
+curl -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
+  --data-binary @food.websockets.json http://localhost:8080/_mocker/api/sockets/projects/1/import</pre>
+<p>Endpoints with the same path are replaced, and the others stay.</p>
+<h2>Writing a file by hand</h2>
+<p>Whatever you leave out gets its default: status 200, JSON, no delay, any request.</p>
+<pre id="shop-file" data-label="food.mocker.json">{
+  "mocker": 1,
+  "projects": [{
+    "name": "food",
+    "endpoints": [
+      {
+        "method": "GET",
+        "path": "/users/{id}",
+        "responses": [
+          { "name": "User", "body": "{\"id\": {{path.id}}, \"name\": \"Ana\"}" }
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/orders",
+        "responses": [
+          {
+            "name": "Not logged in",
+            "conditions": [{ "source": "header", "name": "Authorization", "op": "absent" }],
+            "status": 401
+          },
+          {
+            "name": "Card declined",
+            "conditions": [{ "source": "body", "name": "card.number", "op": "equals", "value": "4000000000000002" }],
+            "status": 402,
+            "delayMs": 800,
+            "body": "{\"error\": \"card_declined\"}"
+          },
+          {
+            "name": "Order placed",
+            "status": 201,
+            "body": "{\"id\": \"{{uuid}}\", \"email\": {{body.email}}}"
+          }
+        ]
+      }
+    ]
+  }]
+}</pre>

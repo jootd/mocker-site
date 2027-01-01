@@ -1,0 +1,11 @@
+<h1>OpenAPI import</h1>
+<p class="why"><b>Why it’s useful:</b> if an API has a spec, you get a working mock of all of it in seconds.</p>
+<p>Choose <b>Import</b> in the project menu and pick an OpenAPI 3.x or Swagger 2.0 file, JSON or YAML, up to 16 MB. Or from a terminal, with an <a href="accounts.html">access token</a>:</p>
+<pre>curl -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
+  --data-binary @openapi.yaml http://localhost:8080/_mocker/api/import</pre>
+<p>You get a project named after the spec’s title, with an endpoint for every operation. Bodies come from the spec’s examples, or are made up from its schemas. For a path like <code>/pets/{petId}</code>, the answer contains the id you asked for.</p>
+<h2>Getting the error responses</h2>
+<p>The first success is sent by default. The other documented responses are there too. Ask for one with a header:</p>
+<pre>curl -H 'Prefer: code=404' http://localhost:8080/pet-store/pets/42</pre>
+<h2>What isn’t carried over</h2>
+<p>Paths like <code>/files/{name}.json</code> are skipped, and references to other files are left empty. Mocker lists these after the import. Requests aren’t checked against the spec; add a <a href="response-rules.html">JSON Schema rule</a> where you need that.</p>

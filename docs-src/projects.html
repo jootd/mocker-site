@@ -1,0 +1,16 @@
+<h1>Projects and endpoints</h1>
+<p class="why"><b>Why it’s useful:</b> one Mocker can stand in for all the services your app talks to, each under its own address.</p>
+<p>An endpoint answers at the address of Mocker, then the project’s name, then its path:</p>
+<pre class="out" data-label="Address">http://localhost:8080/food/users/42
+                      project  path</pre>
+<h2>Paths with changing parts</h2>
+<p>Put a name in braces for a part that can be anything. <code>/users/{id}</code> answers <code>/users/42</code> and <code>/users/ana</code>, but not <code>/users</code> or <code>/users/42/orders</code>.</p>
+<ul>
+<li>A fixed path wins over braces. With both <code>/users/me</code> and <code>/users/{id}</code>, a call to <code>/users/me</code> gets the first.</li>
+<li>Braces must fill a whole part. <code>/files/{name}.json</code> isn’t possible.</li>
+<li><code>/users</code> and <code>/users/</code> are different paths.</li>
+<li>Leave query strings out of the path. Use a <a href="response-rules.html">condition</a> for those.</li>
+</ul>
+<h2>Methods</h2>
+<p><code>GET</code>, <code>POST</code>, <code>PUT</code>, <code>PATCH</code>, <code>DELETE</code>, <code>HEAD</code> and <code>OPTIONS</code>. A <code>HEAD</code> call uses the <code>GET</code> endpoint if there’s no other.</p>
+<p>Press <kbd>⌘K</kbd> or <kbd>Ctrl K</kbd> to jump to any endpoint or project.</p>

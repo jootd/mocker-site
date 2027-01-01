@@ -1,0 +1,41 @@
+<h1>WebSockets</h1>
+<p class="why"><b>Why it’s useful:</b> live features are hard to test, because you can’t make a real server send the right message at the right moment. Here you can.</p>
+<p>With HTTP, your app asks and gets one answer. A WebSocket stays open, and both sides can send at any time. Mocker plays the server.</p>
+<h2>Your first one</h2>
+<ol>
+<li>Click <b>+</b> next to <b>WebSockets</b> in the sidebar and enter <code>/orders/{id}</code>.</li>
+<li>Open the browser’s console on the Mocker page and connect:
+<pre>const ws = new WebSocket("ws://localhost:8080/food/orders/42")
+ws.onmessage = (e) =&gt; console.log(e.data)</pre></li>
+<li>Send something. A new endpoint sends every message back:
+<pre>ws.send("hello")</pre></li>
+<li>Open the <b>Connections</b> tab to see both messages.</li>
+</ol>
+<p>On a server with HTTPS, the address starts with <code>wss://</code>.</p>
+<h2>Rules</h2>
+<p>They’re checked from top to bottom, and the first match is used, as for <a href="response-rules.html">responses</a>.</p>
+<table>
+<thead><tr><th>When</th><th>What happens</th><th>Good for</th></tr></thead>
+<tr><td>A message arrives</td><td>sends one or more messages. Without a match, nothing is sent</td><td>“track” gets the order’s status</td></tr>
+<tr><td>An app connects</td><td>sends messages right away</td><td>a greeting, or the current prices</td></tr>
+<tr><td>Refuse to connect</td><td>answers with an HTTP error, such as 401</td><td>an expired login</td></tr>
+</table>
+<p>Conditions on the query, headers and path look at how the app connected. Body fields look at the message it sent.</p>
+<img class="narrow" src="../socket.webp" width="1192" height="950" loading="lazy" alt="The messages of one rule: an order is prepared, picked up, comes closer and is delivered, each after a delay. One is open for editing below the list.">
+<p>Each message can wait before it’s sent, and can use <a href="placeholders.html">placeholders</a>: <code>{{body.type}}</code> is a field of the app’s message. Afterwards, the connection stays open, the messages repeat, or the connection closes with a code.</p>
+<div class="tip"><p><b>Test a lost connection.</b> Let a rule send two messages and close with code 1011. Does your app reconnect, and does it show what it missed?</p></div>
+<p>This is what an app makes of such messages:</p>
+<img class="narrow" src="../tracking.webp" width="1200" height="1160" loading="lazy" alt="A food delivery app that tracks an order. The courier Luca is 600 metres away.">
+<h2>Send now</h2>
+<p>Sends a message to every connected app, or to one of them, without changing a rule. Use it to try an idea, or to play the other person in a chat. It needs an app that is connected.</p>
+<video controls muted playsinline preload="none" poster="../clip-send.webp" width="1280" height="720" aria-label="Video without sound. An app tracks an order. In Mocker, someone clicks Send now and sends the status cancelled. The app shows it at once."><source src="../clip-send.mp4" type="video/mp4"></video>
+<h2>Connections</h2>
+<p>Shows who connected, both sides of each conversation, and why a message got no answer. <b>Add reply for this message</b> creates the missing rule.</p>
+<img class="narrow" src="../connection.webp" width="1120" height="992" loading="lazy" alt="A conversation: the app sent track and got the order’s status, seconds apart. Another message matched no rule, with the reasons and a button to add a reply.">
+<h2>If it doesn’t connect</h2>
+<table>
+<tr><th scope="row">From a web page</th><td>Turn on <a href="cors.html">Allow browser calls from any origin</a>. It also applies to WebSockets.</td></tr>
+<tr><th scope="row">Nothing in Connections</th><td>The path isn’t mocked. The attempt is in the <a href="request-log.html">request log</a>.</td></tr>
+<tr><th scope="row">Behind nginx</th><td>It must pass on the <code>Upgrade</code> headers. See <a href="server.html">On a server</a>.</td></tr>
+</table>
+<p>Not supported: Socket.IO, binary messages from Mocker, and passing messages from one app to another.</p>

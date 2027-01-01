@@ -1,0 +1,13 @@
+<h1>Your first mock</h1>
+<ol>
+<li>Create a project called <code>food</code>.</li>
+<li>Click <b>+</b> next to the filter to add an endpoint. Choose <code>GET</code> and enter <code>/users/{id}</code>. It already answers 200 with an empty object.</li>
+<li>Replace the response’s body and save:
+<pre>{"id": {{path.id}}, "name": "Ana"}</pre></li>
+<li>Call it:
+<pre>curl http://localhost:8080/food/users/42</pre>
+<pre class="out" data-label="Answer">{"id": 42, "name": "Ana"}</pre></li>
+<li>Open <b>Request log</b>. Your call is there, with the response that answered it.</li>
+</ol>
+<p>Now set your app’s API address to <code>http://localhost:8080/food</code>. The <b>URL</b> and <b>curl</b> buttons on an endpoint copy its address or a ready command.</p>
+<p>For something bigger, build the backend of a whole app in the <a href="tutorial.html">tutorial</a>, or start from a <a href="examples.html">ready-made example</a>.</p>

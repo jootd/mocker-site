@@ -1,0 +1,45 @@
+<h1>What to use it for</h1>
+
+<div class="case">
+<h2>Build a frontend before the backend is ready</h2>
+<p>Agree on the API, mock it, and start. If there’s an OpenAPI file, importing it gives you every endpoint in one step. When the backend is done, change one address.</p>
+<p class="uses">Uses <a href="openapi.html">OpenAPI import</a>, <a href="placeholders.html">placeholders</a>, <a href="cors.html">CORS</a></p>
+</div>
+<div class="case">
+<h2>Test the cases that rarely happen</h2>
+<p>A declined card, an expired login, a 500, a reply that takes 10 seconds. Real services rarely fail when you want them to. Here each one is a response you can trigger whenever you like.</p>
+<p class="uses">Uses <a href="response-rules.html">response rules</a>, <a href="status-delay-headers.html">status and delay</a></p>
+</div>
+<div class="case">
+<h2>Build live features</h2>
+<p>Order tracking, chats, prices that move. Play a whole delivery in ten seconds, break the connection halfway, or type the support agent’s answer yourself.</p>
+<p class="uses">Uses <a href="websockets.html">WebSockets</a></p>
+</div>
+<div class="case">
+<h2>Run tests without the real service</h2>
+<p>Tests that call a payment or email provider are slow, can cost money, and fail when that provider is down. Against Mocker they get the same answer every time.</p>
+<p class="uses">Uses <a href="export.html">mocks in git</a>, <a href="ci.html">CI</a></p>
+</div>
+<div class="case">
+<h2>Find out what your app really sends</h2>
+<p>Point an app, a script or a webhook at Mocker and read the exact headers and body. This works even before you create an endpoint: any call to an existing project is logged.</p>
+<p class="uses">Uses the <a href="request-log.html">request log</a></p>
+</div>
+<div class="case">
+<h2>Give an AI agent a backend to work against</h2>
+<p>A coding agent can create the mocks it needs, run your code, and read why a call failed, without touching a real system.</p>
+<p class="uses">Uses the <a href="ai-agents.html">MCP server</a></p>
+</div>
+<div class="case">
+<h2>Share one fake backend with a team</h2>
+<p>Put Mocker on a server and web, mobile and QA all use the same mocks. Also good for demos that shouldn’t depend on live data.</p>
+<p class="uses">Uses a <a href="server.html">server</a>, <a href="accounts.html">accounts</a></p>
+</div>
+
+<h2>When it’s the wrong tool</h2>
+<ul>
+<li><b>You need a backend that remembers.</b> A <code>POST</code> doesn’t change what a later <code>GET</code> returns. Every answer depends only on the request itself.</li>
+<li><b>You want to check that the real API works.</b> A mock shows how your app reacts, not whether the real service still answers that way. Keep a few tests against the real one.</li>
+<li><b>You need to forward some calls to the real API</b> or record them on the way. Mocker only answers with mocks. For WebSockets, it can <a href="import-websockets.html">import a recording</a> from your browser.</li>
+<li><b>You need gRPC, Socket.IO or server-sent events.</b> Mocker answers HTTP requests and plain WebSockets.</li>
+</ul>

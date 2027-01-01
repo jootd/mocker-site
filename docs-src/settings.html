@@ -1,0 +1,19 @@
+<h1>Settings</h1>
+<table>
+<thead><tr><th>Flag</th><th>Variable</th><th>What it does</th></tr></thead>
+<tr><td><code>--addr</code></td><td><code>ADDR</code></td><td>Where to listen. The default <code>127.0.0.1:8080</code> only answers your own computer. <code>:8080</code> lets others in</td></tr>
+<tr><td><code>--data</code></td><td><code>MOCKER_DATA</code></td><td>Folder for the database. The path in use is printed at start</td></tr>
+<tr><td><code>--url</code></td><td><code>MOCKER_URL</code></td><td>The address people open, used in the links Mocker prints</td></tr>
+<tr><td><code>--no-login</code></td><td><code>MOCKER_NO_LOGIN</code></td><td>Lets everyone who can reach Mocker change the mocks</td></tr>
+<tr><td></td><td><code>MOCKER_PASSWORD</code></td><td>Sets the first admin’s password, for servers and containers</td></tr>
+<tr><td></td><td><code>MOCKER_USER</code></td><td>That admin’s name. Default <code>admin</code></td></tr>
+</table>
+<p><code>mocker version</code> prints the version, and <code>mocker help</code> lists all of this.</p>
+<h2>Where the data is</h2>
+<table>
+<tr><th scope="row">macOS</th><td><code>~/Library/Application Support/mocker</code></td></tr>
+<tr><th scope="row">Linux</th><td><code>~/.local/share/mocker</code></td></tr>
+<tr><th scope="row">Windows</th><td><code>%AppData%\mocker</code></td></tr>
+<tr><th scope="row">Docker</th><td><code>/app/data</code></td></tr>
+</table>
+<p>If you start Mocker in a folder that has a <code>data/mocker.db</code>, it uses that instead.</p>

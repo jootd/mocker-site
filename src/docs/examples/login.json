@@ -1,0 +1,51 @@
+{
+  "mocker": 1,
+  "projects": [
+    {
+      "name": "login",
+      "cors": true,
+      "endpoints": [
+        {
+          "method": "POST",
+          "path": "/login",
+          "responses": [
+            {
+              "name": "Logged in",
+              "matchMode": "contains",
+              "matchBody": "{\"password\": \"secret\"}",
+              "body": "{\"token\": \"demo-token\", \"name\": \"Ana\"}"
+            },
+            {
+              "name": "Wrong password",
+              "status": 401,
+              "body": "{\"message\": \"That email and password don't match.\"}"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/me",
+          "responses": [
+            {
+              "name": "Profile",
+              "conditions": [
+                {
+                  "source": "header",
+                  "name": "Authorization",
+                  "op": "equals",
+                  "value": "Bearer demo-token"
+                }
+              ],
+              "body": "{\"name\": \"Ana\", \"email\": \"ana@example.com\"}"
+            },
+            {
+              "name": "Not logged in",
+              "status": 401,
+              "body": "{\"message\": \"Please log in.\"}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

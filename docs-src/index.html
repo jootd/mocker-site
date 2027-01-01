@@ -1,0 +1,17 @@
+<h1>What Mocker is</h1>
+<p class="lead">Mocker is a stand-in for an API. You decide what it answers, point your app at it instead of the real one, and see everything your app sends. It works for HTTP APIs and for WebSockets.</p>
+<p>Your app needs an API that is unfinished, costs money, is hard to break on purpose, or belongs to someone else. Mocker gives you an address that behaves the way you need:</p>
+<pre class="diff"><del>- API_URL=https://api.example.com</del>
+<ins>+ API_URL=http://localhost:8080/food</ins></pre>
+<p>Your app’s code stays the same. It still makes real HTTP calls and WebSocket connections, so its networking, error handling and loading states are all exercised.</p>
+<img src="../app.webp" width="2360" height="1400" alt="Mocker with a project called food open. Endpoints on the left, the responses of POST /orders in the middle, and one response open for editing on the right.">
+<p>It’s one program that keeps everything in one SQLite file. You edit mocks in the browser, and a saved change is live at once.</p>
+
+<h2>The four words to know</h2>
+<table>
+<tr><th scope="row">Project</th><td>One API you’re standing in for, such as <code>food</code>. Its name is the first part of the address.</td></tr>
+<tr><th scope="row">Endpoint</th><td>A method and a path in that project, such as <code>GET /users/{id}</code>.</td></tr>
+<tr><th scope="row">Response</th><td>One possible answer: status, headers, delay and body. An endpoint can have several.</td></tr>
+<tr><th scope="row">Rule</th><td>When a response is used, such as “the <code>Authorization</code> header is missing”.</td></tr>
+</table>
+<p>Apps that keep a connection open, for a chat or live prices, use <a href="websockets.html">WebSocket endpoints</a> in the same project.</p>

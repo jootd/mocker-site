@@ -1,0 +1,31 @@
+<h1>Placeholders</h1>
+<p class="why"><b>Why it’s useful:</b> answers fit the request. Ask for user 42 and you get user 42, without writing a mock for each one.</p>
+<p>Write a placeholder in a body or header, and Mocker fills it in for every call. For <code>POST /orders</code>:</p>
+<pre>{
+  "id": "{{uuid}}",
+  "email": {{body.email}},
+  "quantity": {{body.quantity|1}},
+  "createdAt": "{{now}}"
+}</pre>
+<table>
+<thead><tr><th>Placeholder</th><th>Becomes</th></tr></thead>
+<tr><td><code>{{path.id}}</code></td><td>the value from the path</td></tr>
+<tr><td><code>{{query.page}}</code></td><td>a query parameter</td></tr>
+<tr><td><code>{{header.X-Id}}</code></td><td>a header</td></tr>
+<tr><td><code>{{body}}</code>, <code>{{body.user.email}}</code></td><td>the JSON or form body, or a part of it</td></tr>
+<tr><td><code>{{method}}</code></td><td>the request’s method</td></tr>
+<tr><td><code>{{uuid}}</code></td><td>a new random id</td></tr>
+<tr><td><code>{{now}}</code></td><td>the time now, such as <code>2026-01-31T09:30:00.000Z</code></td></tr>
+<tr><td><code>{{timestamp}}</code></td><td>the time now in seconds since 1970</td></tr>
+<tr><td><code>{{randomInt 1 100}}</code></td><td>a random whole number, both ends included</td></tr>
+</table>
+<h2>Missing values</h2>
+<p>Add a fallback after a bar: <code>{{query.page|1}}</code>. Without one, a missing value is <code>null</code> in JSON, or empty inside quotes.</p>
+<h2>Quotes or no quotes</h2>
+<p>In JSON, a placeholder <b>without</b> quotes keeps its type. A placeholder <b>inside</b> quotes is always text.</p>
+<table>
+<thead><tr><th>You write</th><th><code>/users/42</code> gives</th><th><code>/users/abc</code> gives</th></tr></thead>
+<tr><td><code>{"id": {{path.id}}}</code></td><td><code>{"id": 42}</code></td><td><code>{"id": "abc"}</code></td></tr>
+<tr><td><code>{"id": "{{path.id}}"}</code></td><td><code>{"id": "42"}</code></td><td><code>{"id": "abc"}</code></td></tr>
+</table>
+<p><b>Insert value</b> above the body lists what you can use. If your body needs real double braces, turn off <b>Fill in placeholders</b> for that response.</p>

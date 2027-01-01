@@ -1,0 +1,44 @@
+<h1>On a server</h1>
+<p class="why"><b>Why it’s useful:</b> the whole team, test devices and preview deployments use one set of mocks.</p>
+<p>You need a server with Docker and a domain of its own that points to it, with ports 80 and 443 open. Save this as <code>compose.yaml</code>, with your domain in both places. <a href="https://caddyserver.com">Caddy</a> takes care of HTTPS.</p>
+<pre data-label="compose.yaml">services:
+  mocker:
+    image: ghcr.io/jootd/mocker
+    restart: unless-stopped
+    environment:
+      MOCKER_URL: https://mocks.example.com
+    volumes:
+      - mocker:/app/data
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    command: caddy reverse-proxy --from mocks.example.com --to mocker:8080
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - caddy:/data
+volumes:
+  mocker:
+  caddy:</pre>
+<p>Start it, and open the link it prints to create the admin account:</p>
+<pre>docker compose up -d
+docker compose logs mocker</pre>
+<table>
+<tr><th scope="row">Update</th><td><code>docker compose pull &amp;&amp; docker compose up -d</code></td></tr>
+<tr><th scope="row">Back up</th><td><code>docker compose cp mocker:/app/data ./mocker-backup</code></td></tr>
+</table>
+<p>If an update has to change the database, Mocker first saves a copy next to it.</p>
+<h2>Behind your own web server</h2>
+<p>Set <code>MOCKER_URL</code> to the <code>https://</code> address, keep Mocker’s own port closed to the internet, and pass these headers on. For nginx:</p>
+<pre>location / {
+    proxy_pass http://127.0.0.1:8080;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_set_header X-Forwarded-For $remote_addr;
+    client_max_body_size 32m;
+    # For WebSockets:
+    proxy_http_version 1.1;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection $http_connection;
+}</pre>
